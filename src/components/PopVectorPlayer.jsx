@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import React, { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
 const VectorSodaCan = lazy(() => import('./VectorSodaCan'));
 import { Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
-import { SONGS } from '../constants';
+import { SONGS } from '../data/songs';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 
 // -----------------------------------------------------------------------------

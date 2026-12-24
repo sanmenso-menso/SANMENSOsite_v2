@@ -5,16 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
-  EXCAVATION_LINKS,
-  KINETIC_VISUALIZER_SONGS,
-  SOCIAL_LINKS,
-  SONGS,
   WORK_ATTRIBUTES,
   WORK_ATTRIBUTES_BY_ID,
   WORKS_DATA,
   WORK_KIND_BY_ID,
   WORK_KINDS,
 } from '../src/constants.js';
+import { EXCAVATION_LINKS, SOCIAL_LINKS } from '../src/data/links.js';
+import { KINETIC_VISUALIZER_SONGS, SONGS } from '../src/data/songs.js';
 import { WORK_CATEGORIES } from '../src/utils/works.js';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,7 +31,7 @@ describe('published content integrity', () => {
 
     const work49 = WORKS_DATA.find((work) => work.id === 49);
     const work50 = WORKS_DATA.find((work) => work.id === 50);
-    expect(work50?.url).toBe('https://www.nicovideo.jp/watch/sm45639345');
+    expect(work50?.url).toBe('https://youtu.be/pfw-6TsRknw');
     expect(work49?.url).not.toBe(work50?.url);
   });
 

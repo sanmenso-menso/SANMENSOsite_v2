@@ -29,6 +29,11 @@ it('preserves sources, generates bounded variants and changes URLs when the imag
       expect(metadata.width).toBeLessThanOrEqual(500);
       expect(metadata.height / metadata.width).toBeCloseTo(800 / 500, 2);
     }
+    const classic = '/images/classic.webp';
+    await writeFile(path.join(root, 'public', classic), bytes);
+    const withClassic = await generateResponsiveImages(root, portfolio, [{ image: classic }]);
+    expect(Object.keys(withClassic).sort()).toEqual([classic, source].sort());
+
     await writeFile(filename, await sharp(bytes).negate().webp().toBuffer());
     const second = await generateResponsiveImages(root, portfolio);
     expect(second[source].src).not.toBe(first[source].src);

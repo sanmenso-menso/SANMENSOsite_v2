@@ -4,7 +4,7 @@ import { X } from 'lucide-react';
 import { NUMUNUMU_SHORT_TEXT, NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 import './KineticVisualizer.css';
 import { createAnimationLoop } from '../utils/animation-loop';
-import { KINETIC_VISUALIZER_SONGS } from '../constants';
+import { KINETIC_VISUALIZER_SONGS } from '../data/songs';
 
 // --- Popcorn Physics System ---
 // 物理パラメータ
