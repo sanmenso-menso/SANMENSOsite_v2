@@ -770,7 +770,7 @@ const WORKS_DATA_BASE = [
         detailText: "どうしても寝れない日、でも何もやる気がない日をイメージして制作した楽曲です。歌詞はゆるくて曲調は渋いというギャップを意識して制作しました。\n\nMVでAfteEffectのエクスプレッションを利用し、一つのオーディオスペクトラムで複数のパートの音を表現できるように試してみました。",
         credits: ["Composition,Movie:三面相", "STEM Mastering:Rei (studio JEN)"],
         color: "#FF6B6B",
-        url:"https://www.nicovideo.jp/watch/sm45639345",
+        url:"https://youtu.be/pfw-6TsRknw",
         image: "/images/vitaliganai.webp",
     },
     { 

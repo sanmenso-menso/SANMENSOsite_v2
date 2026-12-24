@@ -33,7 +33,7 @@ describe('published content integrity', () => {
 
     const work49 = WORKS_DATA.find((work) => work.id === 49);
     const work50 = WORKS_DATA.find((work) => work.id === 50);
-    expect(work50?.url).toBe('https://www.nicovideo.jp/watch/sm45639345');
+    expect(work50?.url).toBe('https://youtu.be/pfw-6TsRknw');
     expect(work49?.url).not.toBe(work50?.url);
   });
 
