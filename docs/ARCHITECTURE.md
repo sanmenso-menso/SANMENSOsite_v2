@@ -30,6 +30,8 @@ WORKSの作品panelは主categoryに対応する面色を持ち、複数category
 
 射的modeでは複製を含む景品のREAD MOREから作品詳細を開ける。詳細表示中はレーン移動・浮遊・発射を停止し、閉じるとscoreと景品状態を維持して再開する。飛翔中と落下済み景品のREAD MOREは無効化する。命中判定は照準と景品の矩形座標を比較し、page scrollによって照準が画面外になっても判定を維持する。スマホのscoreはレーン左下、発射操作の上へ配置する。
 
+LINKSの壁は、削った面積が `src/utils/scratchWall.js` の `BREAK_COVERAGE` に達すると壊れる。移動の回数や画面の更新頻度には依存しない。裏ページは壁をわざわざ削りきろうとする人がたまたま見つけるくらいを狙い、リンクを探すだけでは壊れない幅と割合にしている。HOMEのCubeを離したときの勢いとドラッグ直後のclickの扱いは `src/utils/cubeDrag.js` が担う。
+
 ## Build and deployment assets
 
 Viteが `dist/` を生成する。`public/_redirects` は既知のSPA routeをURLを維持したままroot documentへproxyする。postbuildの `scripts/build-404.js` がコンパイル済みentryから `dist/404.html` を生成し、未知のpathはCloudflare Pages標準の404 responseとReactの従来の404演出を両立する。404のentryはnoindexであり、canonicalを持たない。`public/404.html` はビルド前のfallbackとして残す。`public/_headers` はresponse header設定に使う。画像最適化は `scripts/` の既存Node scriptで扱う。
