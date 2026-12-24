@@ -89,5 +89,21 @@ export default defineConfig(({ mode }) => ({
   build: {
     reportCompressedSize: true,
     sourcemap: sourceMap,
+    rolldownOptions: {
+      output: {
+        // Lazy pages share many tiny modules; bundle them so each visit needs fewer requests.
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|scheduler)[\\/]/, priority: 2 },
+            {
+              name: 'motion',
+              test: /node_modules[\\/](framer-motion|motion-dom|motion-utils)[\\/]/,
+              priority: 1,
+            },
+            { name: 'icons', test: /node_modules[\\/]lucide-react[\\/]/, minShareCount: 2 },
+          ],
+        },
+      },
+    },
   },
 }));

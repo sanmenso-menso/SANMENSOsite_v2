@@ -7,13 +7,18 @@ SANMENSOsite_v2は、SANMENSOの作品・活動・連絡先を公開するReact�
 ## Application
 
 - entrypoint: `src/main.jsx`
-- route構成と画面遷移: `src/App.jsx`
+- 従来サイトと独立ポートフォリオの振り分け: `src/AppShell.jsx`
+- 従来サイトのroute構成と画面遷移: `src/App.jsx`
+- page本体の遅延読み込みと先読み: `src/pageLoaders.js`
+- WORKSの作品データ: `src/constants.js`、リンクと曲: `src/data/`、サイト共通の設定: `src/config/site.js`
 - page単位のUI: `src/pages/`
 - 再利用UIと演出: `src/components/`
 - route、作品filter、transition等の純粋logic: `src/utils/`
 - 公開画像とhosting設定: `public/`
 
 React Routerがclient-side routingを担い、Framer Motionが画面遷移と主要なmotionを担う。`/secret` は演出上の公開隠しpageであり、認証境界ではない。
+
+`AppShell` は従来サイトとポートフォリオの必要な側だけを読み込む。Framer Motionと作品データを `AppShell` や `PortfolioPage` から静的importしない（`tests/loading-boundaries.test.js` で確認する）。従来サイトでは `App.jsx` とpage本体を同時に取得し、読み込みの往復を増やさない。
 
 `numunumu` の連続キー入力で有効になるnumu modeは `NumunumuContext` がsession内の全routeへ共有する。状態は永続化せず、browser reloadで通常表示へ戻る。
 

@@ -5,16 +5,14 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
-  EXCAVATION_LINKS,
-  KINETIC_VISUALIZER_SONGS,
-  SOCIAL_LINKS,
-  SONGS,
   WORK_ATTRIBUTES,
   WORK_ATTRIBUTES_BY_ID,
   WORKS_DATA,
   WORK_KIND_BY_ID,
   WORK_KINDS,
 } from '../src/constants.js';
+import { EXCAVATION_LINKS, SOCIAL_LINKS } from '../src/data/links.js';
+import { KINETIC_VISUALIZER_SONGS, SONGS } from '../src/data/songs.js';
 import { WORK_CATEGORIES } from '../src/utils/works.js';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

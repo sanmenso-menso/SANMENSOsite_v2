@@ -1,39 +1,30 @@
 import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { BrowserRouter, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion, useIsPresent, useReducedMotion } from 'framer-motion';
-import { Helmet, HelmetProvider } from 'react-helmet-async';
-import { FONTS, SITE_META, THEME } from './constants';
+import { Helmet } from 'react-helmet-async';
+import { FONTS, SITE_META, THEME } from './config/site';
 import { NUMUNUMU_TEXT, NumunumuContext } from './NumunumuContext';
-import AppErrorBoundary from './components/AppErrorBoundary';
 import Header from './components/Header';
 import HomeArtistBackdrop from './components/HomeArtistBackdrop';
 import HomeUpdateNotice from './components/HomeUpdateNotice';
+import LoadingFallback from './components/LoadingFallback';
 import NavigationDock from './components/NavigationDock';
-import { reportClientError } from './utils/reportClientError';
+import { pageLoaders } from './pageLoaders';
 import { activatesNumunumuMode, advanceNumunumuInput } from './utils/numunumu';
 import {
     ROUTE_TRANSITION_LOCK_MS,
     canStartRouteTransition,
     isHomeEntryReady,
 } from './utils/routeTransition';
-import { CONTENT_TITLES, getPageTitle, isKnownPath, normalizePathname, resolvePortfolioPath, PORTFOLIO_PAGES } from './utils/routes';
+import { CONTENT_TITLES, getPageTitle, isKnownPath, normalizePathname } from './utils/routes';
 
-const MagicCube = lazy(() => import('./components/MagicCube'));
-const WorksPage = lazy(() => import('./pages/WorksPage'));
-const LinksPage = lazy(() => import('./pages/LinksPage'));
-const ContactPage = lazy(() => import('./pages/ContactPage'));
-const ContentsPage = lazy(() => import('./pages/ContentsPage'));
-const SecretPage = lazy(() => import('./pages/SecretPage'));
-const NotFoundPage = lazy(() => import('./pages/NotfoundPage'));
-const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
-
-const LoadingFallback = ({ isNumunumuMode = false }) => (
-    <div className="min-h-screen flex items-center justify-center px-4" role="status" aria-live="polite">
-        <span className="bg-black text-[#FFD700] border-2 border-white px-4 py-2 font-mono font-bold">
-            {isNumunumuMode ? NUMUNUMU_TEXT : 'LOADING...'}
-        </span>
-    </div>
-);
+const MagicCube = lazy(pageLoaders.home);
+const WorksPage = lazy(pageLoaders.works);
+const LinksPage = lazy(pageLoaders.links);
+const ContactPage = lazy(pageLoaders.contact);
+const ContentsPage = lazy(pageLoaders.contents);
+const SecretPage = lazy(pageLoaders.secret);
+const NotFoundPage = lazy(pageLoaders.notFound);
 
 const PageWrapper = ({ children, animatePosition = true }) => (
     <motion.main
@@ -91,31 +82,6 @@ const ContentRoute = () => {
             <ContentsPage />
         </PageWrapper>
     );
-};
-
-const GlobalErrorReporter = () => {
-    useEffect(() => {
-        const handleError = (event) => {
-            reportClientError(event.error || new Error(event.message || 'Unknown window error'), {
-                source: 'window.error',
-            });
-        };
-        const handleRejection = (event) => {
-            const error = event.reason instanceof Error
-                ? event.reason
-                : new Error(String(event.reason || 'Unhandled promise rejection'));
-            reportClientError(error, { source: 'unhandledrejection' });
-        };
-
-        window.addEventListener('error', handleError);
-        window.addEventListener('unhandledrejection', handleRejection);
-        return () => {
-            window.removeEventListener('error', handleError);
-            window.removeEventListener('unhandledrejection', handleRejection);
-        };
-    }, []);
-
-    return null;
 };
 
 function AppContent() {
@@ -342,37 +308,11 @@ function AppContent() {
     );
 }
 
-function RoutedApp() {
-    const { pathname } = useLocation();
-    if (PORTFOLIO_PAGES[resolvePortfolioPath(pathname)]) {
-        return <Suspense fallback={<LoadingFallback />}><PortfolioPage /></Suspense>;
-    }
-    return <AppContent />;
-}
-
 function App() {
     return (
-        <HelmetProvider>
-            <MotionConfig reducedMotion="user">
-                <AppErrorBoundary>
-                    <BrowserRouter>
-                        <Helmet>
-                            <meta name="description" content={SITE_META.description} />
-                            <link rel="icon" href={SITE_META.favicon} />
-                            <meta property="og:url" content={SITE_META.url} />
-                            <meta property="og:type" content={SITE_META.type} />
-                            <meta property="og:description" content={SITE_META.description} />
-                            <meta property="og:image" content={SITE_META.image} />
-                            <meta name="twitter:card" content="summary_large_image" />
-                            <meta name="twitter:site" content={SITE_META.twitterUsername} />
-                            <meta name="twitter:description" content={SITE_META.description} />
-                        </Helmet>
-                        <GlobalErrorReporter />
-                        <RoutedApp />
-                    </BrowserRouter>
-                </AppErrorBoundary>
-            </MotionConfig>
-        </HelmetProvider>
+        <MotionConfig reducedMotion="user">
+            <AppContent />
+        </MotionConfig>
     );
 }
 

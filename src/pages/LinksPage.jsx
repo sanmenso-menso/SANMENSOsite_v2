@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { EXCAVATION_LINKS, SOCIAL_LINKS } from '../constants';
+import { EXCAVATION_LINKS, SOCIAL_LINKS } from '../data/links';
 import { useNumunumu } from '../NumunumuContext';
 import ImageWithFallback from '../components/ImageWithFallback';
 import { ExternalLink } from 'lucide-react';

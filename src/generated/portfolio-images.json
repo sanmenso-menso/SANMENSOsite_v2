@@ -293,6 +293,162 @@
     "width": 1280,
     "height": 720
   },
+  "/images/butteerflyeffectCity.webp": {
+    "src": "/images/responsive/ac02592961812635-640.webp",
+    "srcSet": "/images/responsive/ac02592961812635-320.webp 320w, /images/responsive/ac02592961812635-640.webp 640w, /images/responsive/ac02592961812635-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/nightamore.webp": {
+    "src": "/images/responsive/9092c387e9fdae9b-320.webp",
+    "srcSet": "/images/responsive/9092c387e9fdae9b-320.webp 320w",
+    "width": 320,
+    "height": 180
+  },
+  "/images/ubugoe.webp": {
+    "src": "/images/responsive/102e215682e56734-320.webp",
+    "srcSet": "/images/responsive/102e215682e56734-320.webp 320w",
+    "width": 320,
+    "height": 180
+  },
+  "/images/rantyou.webp": {
+    "src": "/images/responsive/647bf7de65128bf8-320.webp",
+    "srcSet": "/images/responsive/647bf7de65128bf8-320.webp 320w",
+    "width": 320,
+    "height": 180
+  },
+  "/images/denwasen3banhome.webp": {
+    "src": "/images/responsive/e6db8c3821335574-640.webp",
+    "srcSet": "/images/responsive/e6db8c3821335574-320.webp 320w, /images/responsive/e6db8c3821335574-640.webp 640w",
+    "width": 640,
+    "height": 480
+  },
+  "/images/novocaloidmoney.webp": {
+    "src": "/images/responsive/882aa13b96edabdc-640.webp",
+    "srcSet": "/images/responsive/882aa13b96edabdc-320.webp 320w, /images/responsive/882aa13b96edabdc-640.webp 640w, /images/responsive/882aa13b96edabdc-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/reborusion.webp": {
+    "src": "/images/responsive/5917d4e879d5d351-640.webp",
+    "srcSet": "/images/responsive/5917d4e879d5d351-320.webp 320w, /images/responsive/5917d4e879d5d351-640.webp 640w",
+    "width": 640,
+    "height": 480
+  },
+  "/images/endrolebox.webp": {
+    "src": "/images/responsive/0ce10a23b7a25e5e-640.webp",
+    "srcSet": "/images/responsive/0ce10a23b7a25e5e-320.webp 320w, /images/responsive/0ce10a23b7a25e5e-640.webp 640w, /images/responsive/0ce10a23b7a25e5e-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/kittodarekabokura.webp": {
+    "src": "/images/responsive/ea0997a81c71e129-480.webp",
+    "srcSet": "/images/responsive/ea0997a81c71e129-320.webp 320w, /images/responsive/ea0997a81c71e129-480.webp 480w",
+    "width": 480,
+    "height": 360
+  },
+  "/images/akogareboot.webp": {
+    "src": "/images/responsive/04367385a8713c15-640.webp",
+    "srcSet": "/images/responsive/04367385a8713c15-320.webp 320w, /images/responsive/04367385a8713c15-640.webp 640w, /images/responsive/04367385a8713c15-960.webp 960w",
+    "width": 1265,
+    "height": 717
+  },
+  "/images/igakuremix.webp": {
+    "src": "/images/responsive/3db93c674b779256-640.webp",
+    "srcSet": "/images/responsive/3db93c674b779256-320.webp 320w, /images/responsive/3db93c674b779256-640.webp 640w, /images/responsive/3db93c674b779256-960.webp 960w",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/soundtrap.webp": {
+    "src": "/images/responsive/335156cdc8dab2d0-640.webp",
+    "srcSet": "/images/responsive/335156cdc8dab2d0-320.webp 320w, /images/responsive/335156cdc8dab2d0-640.webp 640w",
+    "width": 640,
+    "height": 332
+  },
+  "/images/おはよう.webp": {
+    "src": "/images/responsive/6014a0d9711985c0-640.webp",
+    "srcSet": "/images/responsive/6014a0d9711985c0-320.webp 320w, /images/responsive/6014a0d9711985c0-640.webp 640w, /images/responsive/6014a0d9711985c0-960.webp 960w",
+    "width": 1400,
+    "height": 1400
+  },
+  "/images/splashrush.webp": {
+    "src": "/images/responsive/da9b19bbef29c54e-284.webp",
+    "srcSet": "/images/responsive/da9b19bbef29c54e-284.webp 284w",
+    "width": 284,
+    "height": 284
+  },
+  "/images/CSSfun.webp": {
+    "src": "/images/responsive/923be2750b9bd73a-567.webp",
+    "srcSet": "/images/responsive/923be2750b9bd73a-320.webp 320w, /images/responsive/923be2750b9bd73a-567.webp 567w",
+    "width": 567,
+    "height": 567
+  },
+  "/images/Coffeebreak.webp": {
+    "src": "/images/responsive/fcf58de4e2f94b91-513.webp",
+    "srcSet": "/images/responsive/fcf58de4e2f94b91-320.webp 320w, /images/responsive/fcf58de4e2f94b91-513.webp 513w",
+    "width": 513,
+    "height": 306
+  },
+  "/images/きえちゃう.webp": {
+    "src": "/images/responsive/2b071a62c27ca1b6-640.webp",
+    "srcSet": "/images/responsive/2b071a62c27ca1b6-320.webp 320w, /images/responsive/2b071a62c27ca1b6-640.webp 640w, /images/responsive/2b071a62c27ca1b6-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/SANMENlogoworks.webp": {
+    "src": "/images/responsive/1487b7c1e7cc5672-640.webp",
+    "srcSet": "/images/responsive/1487b7c1e7cc5672-320.webp 320w, /images/responsive/1487b7c1e7cc5672-640.webp 640w, /images/responsive/1487b7c1e7cc5672-960.webp 960w",
+    "width": 3000,
+    "height": 1688
+  },
+  "/images/トマト　SAMUNE.webp": {
+    "src": "/images/responsive/638c77d17dd9aa93-640.webp",
+    "srcSet": "/images/responsive/638c77d17dd9aa93-320.webp 320w, /images/responsive/638c77d17dd9aa93-640.webp 640w, /images/responsive/638c77d17dd9aa93-960.webp 960w",
+    "width": 1487,
+    "height": 1501
+  },
+  "/images/biomu.webp": {
+    "src": "/images/responsive/656ae00a6f27b0d4-640.webp",
+    "srcSet": "/images/responsive/656ae00a6f27b0d4-320.webp 320w, /images/responsive/656ae00a6f27b0d4-640.webp 640w, /images/responsive/656ae00a6f27b0d4-819.webp 819w",
+    "width": 819,
+    "height": 612
+  },
+  "/images/CDssesionhard.webp": {
+    "src": "/images/responsive/25c1f5144ada600b-640.webp",
+    "srcSet": "/images/responsive/25c1f5144ada600b-320.webp 320w, /images/responsive/25c1f5144ada600b-640.webp 640w, /images/responsive/25c1f5144ada600b-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/vitaliganai.webp": {
+    "src": "/images/responsive/b7ddc7be0987cc36-640.webp",
+    "srcSet": "/images/responsive/b7ddc7be0987cc36-320.webp 320w, /images/responsive/b7ddc7be0987cc36-640.webp 640w, /images/responsive/b7ddc7be0987cc36-714.webp 714w",
+    "width": 714,
+    "height": 397
+  },
+  "/images/CHOCOLATE.webp": {
+    "src": "/images/responsive/5055bc1da3fe1fc3-634.webp",
+    "srcSet": "/images/responsive/5055bc1da3fe1fc3-320.webp 320w, /images/responsive/5055bc1da3fe1fc3-634.webp 634w",
+    "width": 634,
+    "height": 356
+  },
+  "/images/sanmensosite.webp": {
+    "src": "/images/responsive/7e63640861f3ec23-640.webp",
+    "srcSet": "/images/responsive/7e63640861f3ec23-320.webp 320w, /images/responsive/7e63640861f3ec23-640.webp 640w, /images/responsive/7e63640861f3ec23-646.webp 646w",
+    "width": 646,
+    "height": 348
+  },
+  "/images/sister-other-paranoia.webp": {
+    "src": "/images/responsive/37c43f88b09e647d-640.webp",
+    "srcSet": "/images/responsive/37c43f88b09e647d-320.webp 320w, /images/responsive/37c43f88b09e647d-640.webp 640w, /images/responsive/37c43f88b09e647d-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
+  "/images/osaka-in-da-party-2.webp": {
+    "src": "/images/responsive/810e7ff618922c3a-640.webp",
+    "srcSet": "/images/responsive/810e7ff618922c3a-320.webp 320w, /images/responsive/810e7ff618922c3a-640.webp 640w, /images/responsive/810e7ff618922c3a-960.webp 960w",
+    "width": 1280,
+    "height": 720
+  },
   "/images/portfolio-graphics/about-portrait.webp": {
     "src": "/images/responsive/9f4b6de98d126c3e-640.webp",
     "srcSet": "/images/responsive/9f4b6de98d126c3e-320.webp 320w, /images/responsive/9f4b6de98d126c3e-640.webp 640w, /images/responsive/9f4b6de98d126c3e-768.webp 768w",

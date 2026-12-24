@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useReducedMotion, useSpring, useTransform } fr
 import { ArrowLeft, Zap, HelpCircle, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { NUMUNUMU_SHORT_TEXT, NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
-import { THEME } from '../constants';
+import { THEME } from '../config/site';
 
 const TIPS_LIST = [
   <>道に迷ったら、まずは深呼吸！<br/>ブラウザの「戻る」ボタンを押して、トップページに戻ろう！</>,

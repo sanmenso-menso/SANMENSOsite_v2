@@ -22,6 +22,7 @@ import WorkCard from '../components/WorkCard';
 import WorkFilterCube from '../components/WorkFilterCube';
 import { WORKS_DATA } from '../constants';
 import { NUMUNUMU_IMAGE, NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
+import { workCardImage } from '../utils/responsive-image';
 import {
   clampWorkPage,
   filterAndSortWorks,
@@ -510,10 +511,16 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {}, onRouteAnimation
                 <X size={32} />
               </button>
               <div className="group relative flex h-1/3 w-full items-center justify-center overflow-hidden border-b-4 border-black bg-gray-200 md:h-full md:w-2/5 md:border-b-0 md:border-r-4">
+                {/* 元画像が届くまで、カードで取得済みの縮小版を見せる。 */}
+                <img
+                  {...workCardImage(selectedWork.image, activeViewMode === 'flow')}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
                 <ImageWithFallback
                   src={selectedWork.image}
                   alt={selectedWork.title}
-                  className="h-full w-full object-cover"
+                  className="relative h-full w-full object-cover"
                   fallback={
                     <>
                       <div

@@ -4,13 +4,19 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { WORKS_DATA } from '../src/constants.js';
 import { safeImage } from '../src/utils/portfolio.js';
 
-/** Preserve originals; content-addressed variants also avoid stale CDN thumbnails. */
-export async function generateResponsiveImages(root, portfolio) {
+/**
+ * Preserve originals; content-addressed variants also avoid stale CDN thumbnails.
+ * `classicWorks` are the cards of the classic /works page.
+ */
+export async function generateResponsiveImages(root, portfolio, classicWorks = []) {
   portfolio ??= JSON.parse(await readFile(path.join(root, 'public/data/portfolio.json'), 'utf8'));
   const images = {};
-  const sources = new Set(portfolio.works.map((work) => work.image).filter(Boolean));
+  const sources = new Set(
+    [...portfolio.works, ...classicWorks].map((work) => work.image).filter(Boolean),
+  );
   sources.add('/images/portfolio-graphics/about-portrait.webp');
   const target = path.join(root, 'public/images/responsive');
   await mkdir(target, { recursive: true });
@@ -44,5 +50,5 @@ export async function generateResponsiveImages(root, portfolio) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  await generateResponsiveImages(process.cwd());
+  await generateResponsiveImages(process.cwd(), undefined, WORKS_DATA);
 }

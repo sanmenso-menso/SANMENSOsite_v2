@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowUpRight, Music, Palette, RadioTower } from 'lucide-react';
 import { NUMUNUMU_SHORT_TEXT, NUMUNUMU_TEXT } from '../NumunumuContext';
+import { workCardImage } from '../utils/responsive-image';
 import { getWorkAttributeLabel, getWorkCategories, getWorkCategoryLabel } from '../utils/works';
 import ImageWithFallback from './ImageWithFallback';
 
@@ -43,7 +44,7 @@ const getWorkTitleSizeClass = (title = '') => {
 const CompactWorkCardContents = ({ work, isClone, isNumunumuMode }) => (
   <div className="work-card-compact__image">
     <ImageWithFallback
-      src={work.image}
+      {...workCardImage(work.image, true)}
       alt={isClone ? '' : work.title}
       className="h-full w-full object-cover"
       loading="lazy"
@@ -73,7 +74,7 @@ const WorkCardContents = ({ work, isNumunumuMode, isClone, isFlowItem, onReadMor
     <div className="absolute -top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rotate-[-2deg] bg-yellow-400/80 opacity-80 shadow-sm" />
     <div className="relative mb-3 flex aspect-video w-full shrink-0 items-center justify-center overflow-hidden border-2 border-black bg-gray-100">
       <ImageWithFallback
-        src={work.image}
+        {...workCardImage(work.image, isFlowItem)}
         alt={isClone ? '' : work.title}
         className="h-full w-full object-cover"
         loading="lazy"
