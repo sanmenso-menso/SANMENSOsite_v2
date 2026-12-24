@@ -5,6 +5,7 @@ import { Quaternion } from 'three/src/math/Quaternion.js';
 import { Vector3 } from 'three/src/math/Vector3.js';
 import { Matrix4 } from 'three/src/math/Matrix4.js';
 import { createAnimationLoop } from '../utils/animation-loop';
+import { getCubeReleaseSpeed, shouldIgnoreCubeClick } from '../utils/cubeDrag';
 import { useNumunumu } from '../NumunumuContext';
 import SecretProfileFace from './SecretProfileFace';
 import AboutPage from './AboutPage';
@@ -50,6 +51,8 @@ const MagicCube = ({
     const prevPos = useRef({ x: 0, y: 0 });
     const downPos = useRef({ x: 0, y: 0 });
     const hasDragged = useRef(false);
+    const activePointerId = useRef(null);
+    const lastMoveTime = useRef(0);
     const [cubeSize, setCubeSize] = useState(300);
     const [isProfileFlipped, setIsProfileFlipped] = useState(false);
     const [showAbout, setShowAbout] = useState(false);
@@ -68,7 +71,10 @@ const MagicCube = ({
 
     const handlePointerDown = (e) => {
         if(isCubeDisabled || isOpening || showAbout || showHistory) return;
+        if (!e.isPrimary || e.button !== 0) return;
         isDragging.current = true;
+        activePointerId.current = e.pointerId;
+        lastMoveTime.current = e.timeStamp;
         hasDragged.current = false;
         isScrolling.current = false;
         rotationSpeed.current = { x: 0, y: 0 };
@@ -224,10 +230,21 @@ const MagicCube = ({
     }, [introRotationX, introRotationY, isPresent, isOpening, shouldReduceMotion, showAbout, showHistory, transformMV]);
 
     useEffect(() => {
+        const endDrag = (releaseSpeed) => {
+            isDragging.current = false;
+            isScrolling.current = null;
+            activePointerId.current = null;
+            rotationSpeed.current = releaseSpeed;
+        };
+        const isActivePointer = (e) => isDragging.current && e.pointerId === activePointerId.current;
         const handlePointerMove = (e) => {
-            if (!isDragging.current) return;
+            if (!isActivePointer(e)) return;
+            // 離した通知を受け取れなかった場合も、押していない動きでは回さない。
+            if (e.buttons === 0) {
+                endDrag({ x: 0, y: 0 });
+                return;
+            }
 
-            
             // If it's a drag (or a mouse move), rotate the cube.
             if (!hasDragged.current) {
                 const deltaXSinceDown = Math.abs(e.clientX - downPos.current.x);
@@ -240,6 +257,7 @@ const MagicCube = ({
             const deltaX = e.clientX - prevPos.current.x;
             const deltaY = e.clientY - prevPos.current.y;
             prevPos.current = { x: e.clientX, y: e.clientY };
+            lastMoveTime.current = e.timeStamp;
 
             const sensitivity = 0.005;
             const qy = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), deltaX * sensitivity);
@@ -251,17 +269,26 @@ const MagicCube = ({
             rotationSpeed.current = { x: deltaX * sensitivity, y: -deltaY * sensitivity };
             loopRef.current?.invalidate();
         };
-        const handlePointerUp = () => {
-            isDragging.current = false;
-            isScrolling.current = null;
+        const handlePointerUp = (e) => {
+            if (!isActivePointer(e)) return;
+            endDrag(getCubeReleaseSpeed(rotationSpeed.current, e.timeStamp - lastMoveTime.current));
+        };
+        const handlePointerCancel = (e) => {
+            if (isActivePointer(e)) endDrag({ x: 0, y: 0 });
         };
         window.addEventListener('pointermove', handlePointerMove);
         window.addEventListener('pointerup', handlePointerUp);
+        window.addEventListener('pointercancel', handlePointerCancel);
         return () => {
             window.removeEventListener('pointermove', handlePointerMove);
             window.removeEventListener('pointerup', handlePointerUp);
+            window.removeEventListener('pointercancel', handlePointerCancel);
         };
     }, []);
+
+    const selectFace = (event, action) => {
+        if (!shouldIgnoreCubeClick({ detail: event.detail, hasDragged: hasDragged.current })) action();
+    };
 
     const HALF_SIZE = cubeSize / 2;
     const entryInitial = isReturningFromWorks
@@ -319,11 +346,11 @@ const MagicCube = ({
                     style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', willChange: 'transform' }}
                 >
                     <motion.div style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', transform: transformMV, willChange: 'transform' }}>
-                <CubeFace disabled={isCubeDisabled} ariaLabel="Live & Culture作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(0deg)" color="bg-brandGreen" borderColor="border-black" label={<>LIVE &amp;<br />CULTURE</>} icon={<RadioTower className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={() => !hasDragged.current && onSelect('live')} />
-                <CubeFace disabled={isCubeDisabled} ariaLabel="Visual作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(90deg)" color="bg-accentGold" borderColor="border-black" label="VISUAL" icon={<Palette className="text-black w-12 h-12 md:w-16 md:h-16" />} textColor="text-black" onClick={() => !hasDragged.current && onSelect('visual')} />
-                <CubeFace disabled={isCubeDisabled} ariaLabel="Music作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateX(90deg)" color="bg-red-600" borderColor="border-black" label="MUSIC" icon={<Music className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={() => !hasDragged.current && onSelect('music')} />
-                <CubeFace disabled={isCubeDisabled} ariaLabel={isProfileFlipped ? 'プロフィール画像へ戻す' : '隠しプロフィールを表示'} ariaPressed={isProfileFlipped} size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(-90deg)" color="bg-transparent" borderColor="border-black" customContent={<SecretProfileFace isFlipped={isProfileFlipped} />} onClick={() => !hasDragged.current && setIsProfileFlipped(prev => !prev)} />
-                <CubeFace disabled={isCubeDisabled} ariaLabel="活動履歴を開く" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateX(-90deg)" color="bg-black" borderColor="border-white" onClick={() => !hasDragged.current && setShowHistory(true)} customContent={
+                <CubeFace disabled={isCubeDisabled} ariaLabel="Live & Culture作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(0deg)" color="bg-brandGreen" borderColor="border-black" label={<>LIVE &amp;<br />CULTURE</>} icon={<RadioTower className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={(event) => selectFace(event, () => onSelect('live'))} />
+                <CubeFace disabled={isCubeDisabled} ariaLabel="Visual作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(90deg)" color="bg-accentGold" borderColor="border-black" label="VISUAL" icon={<Palette className="text-black w-12 h-12 md:w-16 md:h-16" />} textColor="text-black" onClick={(event) => selectFace(event, () => onSelect('visual'))} />
+                <CubeFace disabled={isCubeDisabled} ariaLabel="Music作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateX(90deg)" color="bg-red-600" borderColor="border-black" label="MUSIC" icon={<Music className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={(event) => selectFace(event, () => onSelect('music'))} />
+                <CubeFace disabled={isCubeDisabled} ariaLabel={isProfileFlipped ? 'プロフィール画像へ戻す' : '隠しプロフィールを表示'} ariaPressed={isProfileFlipped} size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(-90deg)" color="bg-transparent" borderColor="border-black" customContent={<SecretProfileFace isFlipped={isProfileFlipped} />} onClick={(event) => selectFace(event, () => setIsProfileFlipped(prev => !prev))} />
+                <CubeFace disabled={isCubeDisabled} ariaLabel="活動履歴を開く" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateX(-90deg)" color="bg-black" borderColor="border-white" onClick={(event) => selectFace(event, () => setShowHistory(true))} customContent={
                     <div className="w-full h-full p-6 flex flex-col justify-center items-center text-white text-center select-none bg-black">
                         <h4 className="font-black text-xl md:text-2xl mb-2 text-[#FFD700]">{isNumunumuMode ? numuText : 'HISTORY'}</h4>
                         <p className="font-mono text-xs md:text-sm leading-tight mb-4 opacity-80">{isNumunumuMode ? numuText : '2022: 三日月タロウとして活動開始'}<br/>{isNumunumuMode ? '' : '↓'}<br/>{isNumunumuMode ? '' : '2024: 三面相に改名'}</p>
@@ -331,7 +358,7 @@ const MagicCube = ({
                         <p className="font-mono text-xs md:text-sm leading-tight mb-4 opacity-80">{isNumunumuMode ? numuText : 'CDs'}</p>     
                     </div>
                 } />
-                <CubeFace disabled={isCubeDisabled} ariaLabel="プロフィールを開く" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(180deg)" color="bg-white" borderColor="border-black" onClick={() => !hasDragged.current && setShowAbout(true)} customContent={
+                <CubeFace disabled={isCubeDisabled} ariaLabel="プロフィールを開く" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(180deg)" color="bg-white" borderColor="border-black" onClick={(event) => selectFace(event, () => setShowAbout(true))} customContent={
                     <div className="w-full h-full p-2 md:p-6 flex flex-col justify-center text-center select-none bg-white">
                         <h3 className="font-black text-xl md:text-3xl mb-2 md:mb-5 border-b-2 md:border-b-4 border-black inline-block self-center">{isNumunumuMode ? numuText : 'WHO?'}</h3>
                         {isNumunumuMode ? (

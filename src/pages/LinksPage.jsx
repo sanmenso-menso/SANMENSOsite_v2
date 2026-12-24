@@ -4,11 +4,11 @@ import { useNavigate } from 'react-router-dom';
 import { EXCAVATION_LINKS, SOCIAL_LINKS } from '../data/links';
 import { useNumunumu } from '../NumunumuContext';
 import ImageWithFallback from '../components/ImageWithFallback';
+import { createScratchCoverage, createScratchDots, getScratchPath, getWallState } from '../utils/scratchWall';
 import { ExternalLink } from 'lucide-react';
 
-const MOBILE_MAX_HP = 80000;
-const DESKTOP_MAX_HP = 520000;
-const SCRATCH_DAMAGE = 150;
+const MAX_PIXEL_RATIO = 2;
+const getPixelRatio = () => Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO);
 
 const LinksPage = () => {
     const shouldReduceMotion = useReducedMotion();
@@ -30,9 +30,6 @@ const LinksPage = () => {
     const isScrolling = useRef(null);
     const [isBroken, setIsBroken] = useState(false);
     const [shakeLevel, setShakeLevel] = useState(0);
-    const isMobile = useMemo(() => typeof window !== 'undefined' && 'ontouchstart' in window, []);
-    const maxHp = isMobile ? MOBILE_MAX_HP : DESKTOP_MAX_HP;
-    const currentHpRef = useRef(maxHp);
     const [randomPositions, setRandomPositions] = useState([]);
     const [isSucking, setIsSucking] = useState(false);
 
@@ -137,13 +134,28 @@ const LinksPage = () => {
 
         const ctx = canvas.getContext('2d', { willReadFrequently: true });
         
-        let prevWidth = container.clientWidth;
-        
+        const coverage = createScratchCoverage();
+        let lastPoint = null;
+        let width = 0;
+        let height = 0;
+        let pixelRatio = 1;
+
         const drawRock = () => {
-            const width = container.clientWidth;
-            const height = container.clientHeight;
-            canvas.width = width;
-            canvas.height = height;
+            // 描き直しても、削った跡は新しい大きさに合わせて引き継ぐ。
+            let scratched = null;
+            if (width > 0 && height > 0) {
+                scratched = document.createElement('canvas');
+                scratched.width = canvas.width;
+                scratched.height = canvas.height;
+                scratched.getContext('2d').drawImage(canvas, 0, 0);
+            }
+
+            width = container.clientWidth;
+            height = container.clientHeight;
+            pixelRatio = getPixelRatio();
+            canvas.width = Math.round(width * pixelRatio);
+            canvas.height = Math.round(height * pixelRatio);
+            ctx.scale(pixelRatio, pixelRatio);
             ctx.fillStyle = MOSS_COLOR; 
             ctx.fillRect(0, 0, width, height);
             const noiseCount = (width * height) / 30;
@@ -153,15 +165,24 @@ const LinksPage = () => {
                 const y = Math.random() * height;
                 ctx.fillRect(x, y, 2, 2);
             }
+            if (scratched) {
+                ctx.globalCompositeOperation = 'destination-in';
+                ctx.drawImage(scratched, 0, 0, width, height);
+            }
         };
 
         const handleResize = () => {
-            const currentWidth = container.clientWidth;
-            if (currentWidth !== prevWidth) {
-                prevWidth = currentWidth;
-                drawRock();
-            }
+            if (container.clientWidth === width && container.clientHeight === height && getPixelRatio() === pixelRatio) return;
+            lastPoint = null;
+            drawRock();
         };
+
+        const getWallPoint = ({ clientX, clientY }) => {
+            const rect = inputLayer.getBoundingClientRect();
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        };
+
+        const endStroke = () => { lastPoint = null; };
 
         drawRock();
         window.addEventListener('resize', handleResize);
@@ -170,15 +191,14 @@ const LinksPage = () => {
             // 最初のタッチ位置を記録し、スクロール判定をリセット
             if (e.touches.length === 1) {
                 touchStartPos.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+                lastPoint = getWallPoint(e.touches[0]);
             }
             isScrolling.current = null;
         };
 
         const handleClick = (e) => {
-            const rect = inputLayer.getBoundingClientRect();
-            const x = e.clientX - rect.left;
-            const y = e.clientY - rect.top;
-            const pixel = ctx.getImageData(x, y, 1, 1).data;
+            const { x, y } = getWallPoint(e);
+            const pixel = ctx.getImageData(Math.floor(x * pixelRatio), Math.floor(y * pixelRatio), 1, 1).data;
             if (pixel[3] < 10) {
                 inputLayer.style.display = 'none';
                 const el = document.elementFromPoint(e.clientX, e.clientY);
@@ -215,44 +235,30 @@ const LinksPage = () => {
             }
 
             e.preventDefault(); // 削る操作なので、ページのスクロールを止める
-            const rect = inputLayer.getBoundingClientRect();
-            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            const x = clientX - rect.left;
-            const y = clientY - rect.top;
+            const point = getWallPoint(e.touches ? e.touches[0] : e);
 
             ctx.globalCompositeOperation = 'destination-out';
-            const density = 20;
-            for (let i = 0; i < density; i++) {
-                const angle = Math.random() * Math.PI * 2;
-                const r = Math.random() * 25;
-                const size = Math.random() * 5 + 2;
-                ctx.beginPath();
-                ctx.arc(x + Math.cos(angle) * r, y + Math.sin(angle) * r, size, 0, Math.PI * 2);
-                ctx.fill();
+            for (const center of getScratchPath(lastPoint, point)) {
+                for (const dot of createScratchDots(center)) {
+                    ctx.beginPath();
+                    ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    coverage.clearDot(dot, width, height);
+                }
             }
-            takeDamage(SCRATCH_DAMAGE);
-        };
+            lastPoint = point;
 
-        const takeDamage = (amount) => {
-            currentHpRef.current -= amount;
-            if (currentHpRef.current < 0) currentHpRef.current = 0;
-            const ratio = currentHpRef.current / maxHp;
-            
-            if (ratio <= 0 && !isBroken) {
-                setIsBroken(true);
-            } else if (ratio < 0.05) {
-                setShakeLevel(3);
-            } else if (ratio < 0.1) {
-                setShakeLevel(2);
-            } else if (ratio < 0.2) {
-                setShakeLevel(1);
-            }
+            const wall = getWallState(coverage.getRatio());
+            setShakeLevel(wall.shakeLevel);
+            if (wall.isBroken) setIsBroken(true);
         };
 
         inputLayer.addEventListener('touchstart', handleTouchStart, { passive: true });
         inputLayer.addEventListener('mousemove', scratch);
+        inputLayer.addEventListener('mouseleave', endStroke);
         inputLayer.addEventListener('touchmove', scratch, { passive: false });
+        inputLayer.addEventListener('touchend', endStroke);
+        inputLayer.addEventListener('touchcancel', endStroke);
         inputLayer.addEventListener('click', handleClick);
 
         return () => {
@@ -260,11 +266,14 @@ const LinksPage = () => {
             if(inputLayer) {
                 inputLayer.removeEventListener('touchstart', handleTouchStart);
                 inputLayer.removeEventListener('mousemove', scratch);
+                inputLayer.removeEventListener('mouseleave', endStroke);
                 inputLayer.removeEventListener('touchmove', scratch);
+                inputLayer.removeEventListener('touchend', endStroke);
+                inputLayer.removeEventListener('touchcancel', endStroke);
                 inputLayer.removeEventListener('click', handleClick);
             }
         };
-    }, [isBroken, isMobile, maxHp, triggerSecretTransition]);
+    }, [isBroken, triggerSecretTransition]);
 
     const getShakeClass = () => {
         if (isNumunumuMode || shouldReduceMotion) return '';
@@ -277,7 +286,6 @@ const LinksPage = () => {
     const restoreWall = () => {
         setIsBroken(false);
         setShakeLevel(0);
-        currentHpRef.current = maxHp;
     };
 
     return (
