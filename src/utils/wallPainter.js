@@ -149,7 +149,7 @@ export const createWallPainter = (canvas) => {
     const layer = createLayer(wall.width, wall.height);
     const target = layer.getContext('2d');
     const { outline, center, ratio } = wall;
-    
+
     target.drawImage(surface, 0, 0);
     target.globalCompositeOperation = 'destination-out';
     target.beginPath();
