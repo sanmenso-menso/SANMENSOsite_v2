@@ -22,6 +22,9 @@ export const WORK_CUBE_ORIENTATIONS = Object.freeze({
   music: Object.freeze({ x: -90, y: 0 }),
 });
 
+/** Cubeを見る距離(px)。小さいほど遠近が強くなる。 */
+export const WORK_CUBE_PERSPECTIVE = 900;
+
 export const isWorkCategory = (value) => WORK_CATEGORIES.includes(value);
 export const isWorkKind = (value) => WORK_KINDS.includes(value);
 export const isWorkAttribute = (value) => WORK_ATTRIBUTES.includes(value);

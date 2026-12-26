@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Zap } from 'lucide-react';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 
-const HomeUpdateNotice = ({ onOpenWorks, reduceMotion = false }) => {
+const HomeUpdateNotice = ({ onOpenWorks, reduceMotion = false, isInPlace = false }) => {
   const { isNumunumuMode } = useNumunumu();
   const label = isNumunumuMode ? NUMUNUMU_TEXT : 'アップデートしたヨ！ WORKSページをチェック';
 
@@ -14,7 +14,7 @@ const HomeUpdateNotice = ({ onOpenWorks, reduceMotion = false }) => {
     data-home-update-notice
     aria-label={label}
     onClick={onOpenWorks}
-    initial={reduceMotion ? false : { opacity: 0, x: 80, rotate: 4 }}
+    initial={reduceMotion || isInPlace ? false : { opacity: 0, x: 80, rotate: 4 }}
     animate={{ opacity: 1, x: 0, rotate: -1 }}
     whileHover={reduceMotion ? undefined : { scale: 1.03, rotate: 0, boxShadow: '8px 8px 0 #000' }}
     whileTap={reduceMotion ? undefined : { x: 4, y: 4, boxShadow: '0 0 0 #000' }}

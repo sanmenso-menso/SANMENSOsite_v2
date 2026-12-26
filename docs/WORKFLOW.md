@@ -66,6 +66,7 @@ merge方式は作業のrisk、履歴、repository運用に応じてintegration�
 - typecheck: `mise exec -- npm run typecheck`
 - tests: `mise exec -- npm test`
 - build: `mise exec -- npm run build`
+- preview video(任意、ffmpegとEdgeかChromeが必要): `npm run preview:video -- --name <名前> --go WORKS,LINKS,HOME`。`previews/` に出力し、commitしない。
 - dependency audit: `mise exec -- npm audit --audit-level=high`
 - runtimeまたはUI smoke test
 - `git diff --check`

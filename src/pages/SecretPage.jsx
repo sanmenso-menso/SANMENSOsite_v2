@@ -1,11 +1,31 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useContext } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { NUMUNUMU_IMAGE, NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
+import { RouteDepthContext } from '../RouteDepthContext';
+import LinkBanner from '../components/LinkBanner';
+import SpaceView from '../components/SpaceView';
+import { EXCAVATION_LINKS } from '../data/links';
+import { preloadPage } from '../pageLoaders';
+import { getBannerPose } from '../utils/spaceBanners';
+import { SPACE_COLORS, getDrift, getPageSpaceView, getRecede } from '../utils/spaceView';
 
 const CHAOS_BATCH_SIZE = 12;
 const MAX_CHAOS_ITEMS = 60;
 const MAX_WINDOWS = 12;
+/** マウスの位置で、手前のものほど大きくずらす。奥の宇宙はわずかにしか動かない。 */
+const LOOK_RANGE = 0.05;
+const SPACE_LOOK = 0.35;
+
+const getViewport = () => ({ width: document.documentElement.clientWidth, height: window.innerHeight });
+/** ものの近さ(0.4から1.6)。大きい文字ほど手前にあるとみなす。 */
+const getNearness = ({ type, fontSize, width }) => {
+    if (type === 'window') return 0.9;
+    const size = type === 'chaos_text' ? (parseFloat(fontSize) - 4) / 8 : (width - 50) / 150;
+    return 0.4 + size * 1.2;
+};
+
+const BANNERS = EXCAVATION_LINKS.filter(({ type }) => type === 'banner');
 
 const SecretPage = () => {
     const shouldReduceMotion = useReducedMotion();
@@ -16,13 +36,18 @@ const SecretPage = () => {
     const [windows, setWindows] = useState([]);
     const [chaosItems, setChaosItems] = useState([]);
     const [isNoiseActive, setIsNoiseActive] = useState(true);
-    const [colors, setColors] = useState({ bg: '#000000', text: '#00FF00', border: '#FFFFFF' });
+    const [colors, setColors] = useState({ bg: '#000000', text: '#00FF00', border: '#FFFFFF', space: SPACE_COLORS });
     const maxZRef = useRef(5000);
-    const timeRef = useRef(0);
+    const bannersRef = useRef(null);
+    const openedAtRef = useRef(null);
     const isNoiseActiveRef = useRef(isNoiseActive);
     const reqRef = useRef(null);
     const itemsRef = useRef([]);
     const mousePosRef = useRef({ x: 0, y: 0 });
+    const lookRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
+    const depth = useContext(RouteDepthContext);
+    const depthRef = useRef(depth);
+    const isLeaving = depth.move === 'return';
     const dragCleanupRef = useRef(null);
 
     const ORACLE_MESSAGES = isNumunumuMode ? [numuText] : [
@@ -171,11 +196,13 @@ const SecretPage = () => {
 
     useEffect(() => {
         itemsRef.current = [...windows, ...chaosItems];
+        for (const item of itemsRef.current) item.params.nearness ??= getNearness(item);
     }, [windows, chaosItems]);
 
     const randomizeColors = () => {
         const rc = () => '#' + Math.floor(Math.random()*16777215).toString(16).padStart(6, '0');
-        setColors({ bg: rc(), text: rc(), border: rc() });
+        const [bg, text, border] = [rc(), rc(), rc()];
+        setColors({ bg, text, border, space: { base: bg, cloudA: text, cloudB: border, hot: rc(), cool: rc() } });
     };
 
     useEffect(() => {
@@ -183,8 +210,57 @@ const SecretPage = () => {
     }, [isNoiseActive]);
 
     useEffect(() => {
+        depthRef.current = depth;
+    }, [depth]);
+
+    // 戻る動きの途中で待たせないように、HOMEを先に読んでおく。
+    useEffect(() => preloadPage('/'), []);
+
+    const getSpaceView = useCallback(() => {
+        const { move, progress, hole } = depthRef.current;
+        const { x, y } = lookRef.current;
+        return getPageSpaceView({
+            move,
+            hole,
+            progress: progress.get(),
+            viewport: getViewport(),
+            look: [x * SPACE_LOOK, y * SPACE_LOOK],
+        });
+    }, []);
+
+    const placeBanners = useCallback((now) => {
+        // ページが消えたあと、ループが止まるまでに1コマだけ呼ばれることがある。
+        if (!bannersRef.current) return;
+        const { move, progress } = depthRef.current;
+        const moving = { move, progress: progress.get() };
+        const viewport = getViewport();
+        openedAtRef.current ??= now;
+        // 動きを減らす設定では、横切らずに決まった場所に止まっている。
+        const seconds = shouldReduceMotion ? Infinity : (now - openedAtRef.current) / 1000;
+        const { x: lookX, y: lookY } = lookRef.current;
+        [...bannersRef.current.children].forEach((el, index) => {
+            const { offsetWidth: width, offsetHeight: height } = el;
+            const pose = getBannerPose({
+                index, count: BANNERS.length, width, viewport, moving, now, seconds, look: [lookX, lookY],
+            });
+            el.style.transform = `translate3d(${pose.x - width / 2}px, ${pose.y - height / 2}px, 0) rotateZ(${pose.turn}deg) scale(${pose.scale})`;
+        });
+    }, [shouldReduceMotion]);
+
+    // 最初の描画から正しい場所に置く。
+    useLayoutEffect(() => {
+        const place = () => placeBanners(shouldReduceMotion ? 0 : performance.now());
+        place();
+        window.addEventListener('resize', place);
+        return () => window.removeEventListener('resize', place);
+    }, [placeBanners, shouldReduceMotion]);
+
+    useEffect(() => {
         const handleMouseMove = (e) => {
             mousePosRef.current = { x: e.clientX, y: e.clientY };
+            const { width, height } = getViewport();
+            lookRef.current.targetX = (e.clientX - width / 2) * LOOK_RANGE;
+            lookRef.current.targetY = (e.clientY - height / 2) * LOOK_RANGE;
         };
         window.addEventListener('mousemove', handleMouseMove);
         return () => window.removeEventListener('mousemove', handleMouseMove);
@@ -219,13 +295,21 @@ const SecretPage = () => {
         const FOLLOW_RADIUS = 400;
 
         let disposed = false;
-        const loop = () => {
+        let lastTime;
+        const loop = (now) => {
             if (disposed || document.hidden) {
                 reqRef.current = null;
                 return;
             }
-            timeRef.current += 0.02;
-            const t = timeRef.current;
+            const elapsed = lastTime === undefined ? 0 : Math.min(0.1, (now - lastTime) / 1000);
+            lastTime = now;
+            const look = lookRef.current;
+            look.x += (look.targetX - look.x) * (1 - Math.exp(-elapsed * 4));
+            look.y += (look.targetY - look.y) * (1 - Math.exp(-elapsed * 4));
+            const { move, progress, hole } = depthRef.current;
+            const moving = { move, progress: progress.get() };
+            const { center } = getPageSpaceView({ ...moving, hole, viewport: getViewport() });
+            placeBanners(now);
             const mouseX = mousePosRef.current.x;
             const mouseY = mousePosRef.current.y;
 
@@ -254,7 +338,7 @@ const SecretPage = () => {
                                 springTargetX = mouseX;
                                 springTargetY = mouseY;
                             }
-                        } else { // 'repel'
+                        } else if (item.params.behavior === 'repel') {
                             const dx = item.x - mouseX;
                             const dy = item.y - mouseY;
                             const dist = Math.sqrt(dx * dx + dy * dy);
@@ -277,10 +361,18 @@ const SecretPage = () => {
                         item.y += item.params.vy;
                     }
                     
-                    const floatX = Math.sin(t + item.params.phase) * 5;
-                    const floatY = Math.cos(t * 0.8 + item.params.phase) * 5;
-                    const rotZ = Math.sin(t * 0.5 + item.params.phase) * 3;
-                    el.style.transform = `translate3d(${item.x + floatX}px, ${item.y + floatY}px, 0) rotateZ(${rotZ}deg)`;
+                    const { phase, nearness = 1 } = item.params;
+                    const drift = getDrift(now, phase, nearness);
+                    let x = item.x + drift.x - look.x * nearness;
+                    let y = item.y + drift.y - look.y * nearness;
+                    // 離れているときは、奥行きの集まる点へ寄りながら小さくなる。
+                    const scale = getRecede(moving, nearness);
+                    if (scale !== 1) {
+                        const [halfW, halfH] = [el.offsetWidth / 2, el.offsetHeight / 2];
+                        x = center[0] + (x + halfW - center[0]) * scale - halfW;
+                        y = center[1] + (y + halfH - center[1]) * scale - halfH;
+                    }
+                    el.style.transform = `translate3d(${x}px, ${y}px, 0) rotateZ(${drift.turn}deg) scale(${scale})`;
                 }
             });
             reqRef.current = requestAnimationFrame(loop);
@@ -288,6 +380,7 @@ const SecretPage = () => {
 
         const startLoop = () => {
             if (!disposed && !document.hidden && reqRef.current === null) {
+                lastTime = undefined;
                 reqRef.current = requestAnimationFrame(loop);
             }
         };
@@ -309,7 +402,7 @@ const SecretPage = () => {
             document.removeEventListener('visibilitychange', handleVisibilityChange);
             stopLoop();
         };
-    }, [createWindow, injectChaos, isNumunumuMode, numuText, shouldReduceMotion]);
+    }, [createWindow, injectChaos, isNumunumuMode, numuText, placeBanners, shouldReduceMotion]);
 
     const handleDragStart = (e, id) => {
         dragCleanupRef.current?.();
@@ -376,34 +469,23 @@ const SecretPage = () => {
     return (
         <div 
             ref={containerRef} 
-            className="fixed inset-0 z-[9000] overflow-hidden" 
+            className="fixed inset-0 z-[9000] overflow-hidden"
             style={{ 
                 backgroundColor: colors.bg, 
                 color: colors.text, 
-                fontFamily: '"Courier New", monospace, serif',
-                backgroundImage: `
-                    linear-gradient(rgba(0, 255, 0, 0.1) 1px, transparent 1px),
-                    linear-gradient(90deg, rgba(0, 255, 0, 0.1) 1px, transparent 1px)
-                `,
-                backgroundSize: '20px 20px'
+                fontFamily: '"Courier New", monospace, serif'
             }}
         >
-            <div className="absolute inset-0 pointer-events-none z-[9998]" 
-                    style={{
-                        background: 'linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2))',
-                        backgroundSize: '100% 4px',
-                        opacity: 0.3
-                    }}
-            />
-            
+            <SpaceView getView={getSpaceView} colors={colors.space} />
+
             <button 
                 onClick={() => navigate('/')} 
-                className="fixed top-4 left-4 z-[9999] bg-black border-2 border-white text-white px-2 py-1 hover:bg-white hover:text-black font-mono font-bold text-xs sm:text-sm tracking-widest"
+                className={`fixed top-4 left-4 z-[9999] bg-black border-2 border-white text-white px-2 py-1 hover:bg-white hover:text-black font-mono font-bold text-xs sm:text-sm tracking-widest transition-opacity duration-300 ${isLeaving ? 'opacity-0' : ''}`}
             >
                 ← {isNumunumuMode ? numuText : 'ROOT_DIR'}
             </button>
 
-            <div className="fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 items-end">
+            <div className={`fixed bottom-4 right-4 z-[9999] flex flex-col gap-2 items-end transition-opacity duration-300 ${isLeaving ? 'opacity-0' : ''}`}>
                 {[
                     { l: isNumunumuMode ? numuText : 'ORACLE', fn: consultOracle },
                     { l: isNumunumuMode ? numuText : 'CHAOS', fn: injectChaos },
@@ -421,6 +503,18 @@ const SecretPage = () => {
             </div>
 
             <div className="absolute inset-0" style={{ transformStyle: 'preserve-3d' }}>
+                {/* LINKSの壁から飛んでいったバナー。ウィンドウや文字の後ろに漂うだけの飾りで、押せない。 */}
+                <div ref={bannersRef} className="contents">
+                    {BANNERS.map((link) => (
+                        <LinkBanner
+                            key={link.id}
+                            decorative
+                            link={isNumunumuMode ? { ...link, alt: numuText, image: NUMUNUMU_IMAGE } : link}
+                            className="left-0 top-0"
+                        />
+                    ))}
+                </div>
+
                 {windows.map(win => (
                     <div 
                         id={win.id} 
@@ -431,7 +525,7 @@ const SecretPage = () => {
                         style={{ 
                             borderColor: colors.border, 
                             top: 0, left: 0, 
-                            transform: shouldReduceMotion ? `translate3d(${win.x}px, ${win.y}px, 0)` : undefined,
+                            transform: shouldReduceMotion ? `translate3d(${win.x}px, ${win.y}px, 0)` : 'scale(0)',
                             transformStyle: 'preserve-3d' 
                         }}
                     >
@@ -479,7 +573,7 @@ const SecretPage = () => {
                             color: item.color || '#00FF00', 
                             fontSize: item.fontSize, 
                             top: 0, left: 0,
-                            transform: shouldReduceMotion ? `translate3d(${item.x}px, ${item.y}px, 0)` : undefined,
+                            transform: shouldReduceMotion ? `translate3d(${item.x}px, ${item.y}px, 0)` : 'scale(0)',
                             width: item.width 
                         }}
                     >
@@ -490,7 +584,7 @@ const SecretPage = () => {
                 ))}
             </div>
             
-            <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15vw] font-serif text-white/10 pointer-events-none whitespace-nowrap rotate-[-15deg] mix-blend-overlay">
+            <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-[15vw] font-serif text-white/10 pointer-events-none whitespace-nowrap rotate-[-15deg] mix-blend-overlay" style={{ opacity: isLeaving ? 0 : 1 }}>
                 {isNumunumuMode ? numuText : 'DATA_LOSS // VOID'}
             </div>
         </div>

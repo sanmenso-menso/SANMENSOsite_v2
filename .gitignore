@@ -20,3 +20,6 @@ Thumbs.db
 portfolio-source/
 public/data/*.tmp
 public/images/portfolio/*.tmp
+
+# Preview videos exported by scripts/record-preview.js.
+previews/

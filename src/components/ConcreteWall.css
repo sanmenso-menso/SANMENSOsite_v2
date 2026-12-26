@@ -1,0 +1,42 @@
+/* 穴の中央に出る、隠しページへ進むボタン。穴のどこを押しても進める。 */
+.wall-hole__button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0.75rem 1.25rem;
+  border: 2px solid #fff;
+  background: #000;
+  color: #fff;
+  font-family: ui-monospace, 'Courier New', monospace;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+  /* 破片とバナーが飛び去ってから出す。 */
+  animation: wall-hole-button 0.4s steps(4) 1.9s backwards;
+}
+
+.wall-hole:hover .wall-hole__button,
+.wall-hole:focus-visible .wall-hole__button {
+  background: #fff;
+  color: #000;
+}
+
+@keyframes wall-hole-button {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-hole__button {
+    animation: none;
+  }
+}

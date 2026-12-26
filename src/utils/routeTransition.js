@@ -1,4 +1,3 @@
-export const CUBE_ROUTE_TRANSITION_SECONDS = 0.95;
 export const ROUTE_TRANSITION_LOCK_MS = 1100;
 
 export const isHomeEntryReady = ({ pathname, currentEntryKey, completedEntryKey }) =>

@@ -1,14 +1,17 @@
-import React, { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { AnimatePresence, LayoutGroup, MotionConfig, motion, useIsPresent, useReducedMotion } from 'framer-motion';
+import React, { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Route, Routes, useLocation, useNavigate, useNavigationType, useParams } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
 import { FONTS, SITE_META, THEME } from './config/site';
 import { NUMUNUMU_TEXT, NumunumuContext } from './NumunumuContext';
+import { RouteDepthContext, useIsMoving } from './RouteDepthContext';
+import BoxStage from './components/BoxStage';
 import Header from './components/Header';
 import HomeArtistBackdrop from './components/HomeArtistBackdrop';
 import HomeUpdateNotice from './components/HomeUpdateNotice';
 import LoadingFallback from './components/LoadingFallback';
 import NavigationDock from './components/NavigationDock';
+import RouteSheet from './components/RouteSheet';
 import { pageLoaders } from './pageLoaders';
 import { activatesNumunumuMode, advanceNumunumuInput } from './utils/numunumu';
 import {
@@ -16,6 +19,9 @@ import {
     canStartRouteTransition,
     isHomeEntryReady,
 } from './utils/routeTransition';
+import { getMoveSeconds } from './utils/boxMoves';
+import { DEFAULT_DEPTH_SETTINGS, getRouteMove, hasCubeFlight } from './utils/routeDepth';
+import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
 import { CONTENT_TITLES, getPageTitle, isKnownPath, normalizePathname } from './utils/routes';
 
 const MagicCube = lazy(pageLoaders.home);
@@ -25,30 +31,15 @@ const ContactPage = lazy(pageLoaders.contact);
 const ContentsPage = lazy(pageLoaders.contents);
 const SecretPage = lazy(pageLoaders.secret);
 const NotFoundPage = lazy(pageLoaders.notFound);
+const DepthTuner = import.meta.env.DEV ? lazy(() => import('./components/DepthTuner')) : null;
 
-const PageWrapper = ({ children, animatePosition = true }) => (
-    <motion.main
-        initial={animatePosition ? { opacity: 0, y: 20 } : { opacity: 0 }}
-        animate={animatePosition ? { opacity: 1, y: 0 } : { opacity: 1 }}
-        exit={animatePosition ? { opacity: 0, y: -20 } : { opacity: 0 }}
-        className="w-full min-h-screen pt-20 pb-28 sm:pt-24 sm:pb-32"
-    >
-        {children}
-    </motion.main>
+const PageWrapper = ({ children }) => (
+    <main className="w-full min-h-screen pt-20 pb-28 sm:pt-24 sm:pb-32">{children}</main>
 );
 
-const RouteTransitionFrame = ({ children, hasOpaqueBackground = false }) => {
-    const isPresent = useIsPresent();
-
-    return (
-        <motion.div
-            data-route-layer={isPresent ? 'current' : 'exiting'}
-            aria-hidden={isPresent ? undefined : true}
-            className={`${isPresent ? 'relative z-10' : 'pointer-events-none absolute inset-x-0 top-0 z-0 h-screen overflow-hidden'} col-start-1 row-start-1 min-h-screen min-w-0 w-full${hasOpaqueBackground ? ' bg-white' : ''}`}
-        >
-            {children}
-        </motion.div>
-    );
+const getSheetBackground = (pathname) => {
+    if (pathname === '/secret') return undefined;
+    return pathname === '/' || pathname === '/works' ? THEME.white : THEME.bgBase;
 };
 
 const RouteMetadata = ({ pathname, isNotFound, isNumunumuMode }) => {
@@ -87,9 +78,9 @@ const ContentRoute = () => {
 function AppContent() {
     const location = useLocation();
     const navigate = useNavigate();
+    const navigationType = useNavigationType();
     const shouldReduceMotion = useReducedMotion();
     const pathname = normalizePathname(location.pathname);
-    const isReturningFromWorks = pathname === '/' && location.state?.transitionFrom === '/works';
     const isNotFound = !isKnownPath(pathname);
     const firstSegment = pathname.split('/').filter(Boolean)[0];
     const activePage = pathname === '/' ? 'home' : firstSegment;
@@ -100,6 +91,7 @@ function AppContent() {
     const [isRouteTransitioning, setIsRouteTransitioning] = useState(false);
     const [isNumunumuMode, setIsNumunumuMode] = useState(false);
     const [, setInput] = useState('');
+    const [depthSettings, setDepthSettings] = useState({ ...DEFAULT_DEPTH_SETTINGS, space: DEFAULT_SPACE_SETTINGS });
     const routeTransitionLockRef = useRef(false);
     const routeTransitionTimerRef = useRef(null);
     const isCurrentHomeReady = isHomeEntryReady({
@@ -127,14 +119,16 @@ function AppContent() {
         routeTransitionLockRef.current = true;
         setIsRouteTransitioning(true);
         window.clearTimeout(routeTransitionTimerRef.current);
-        window.scrollTo(0, 0);
-        navigate(targetPath, { state: { transitionFrom: pathname } });
+        navigate(targetPath, { state: { exitScrollY: window.scrollY } });
         routeTransitionTimerRef.current = window.setTimeout(
             finishRouteTransition,
-            ROUTE_TRANSITION_LOCK_MS,
+            Math.max(
+                ROUTE_TRANSITION_LOCK_MS,
+                getMoveSeconds({ ...depthSettings, ...getRouteMove(pathname, targetPath) }) * 1000,
+            ),
         );
         return true;
-    }, [finishRouteTransition, isCurrentHomeReady, navigate, pathname]);
+    }, [depthSettings, finishRouteTransition, isCurrentHomeReady, navigate, pathname]);
 
     useEffect(() => () => window.clearTimeout(routeTransitionTimerRef.current), []);
 
@@ -189,6 +183,33 @@ function AppContent() {
     const routeKey = pathname.startsWith('/contents/') ? 'contents' : pathname;
     const contextValue = useMemo(() => ({ isNumunumuMode }), [isNumunumuMode]);
 
+    const [trail, setTrail] = useState({ current: routeKey, previous: null, moveId: 0 });
+    if (trail.current !== routeKey) {
+        setTrail({ current: routeKey, previous: trail.current, moveId: trail.moveId + 1 });
+    }
+    const progress = useMotionValue(1);
+    const isMoving = useIsMoving(progress, trail.moveId);
+    const isPush = navigationType === 'PUSH';
+    const exitScrollY = (isPush && location.state?.exitScrollY) || 0;
+    const hole = isPush ? location.state?.hole : undefined;
+    const depthValue = useMemo(() => ({
+        ...depthSettings,
+        ...getRouteMove(shouldReduceMotion ? null : trail.previous, trail.current),
+        moveId: trail.moveId,
+        isMoving,
+        progress,
+        exitScrollY,
+        hole,
+    }), [depthSettings, shouldReduceMotion, trail, isMoving, progress, exitScrollY, hole]);
+
+    // WORKSから戻るときは、案内も含めて元のHOMEがそのまま滑り込んでくる。
+    const isHomeReturning = hasCubeFlight(depthValue) && depthValue.to === 0;
+
+    // 去るページは元のスクロール位置のまま残し、来るページだけを先頭から見せる。
+    useLayoutEffect(() => {
+        if (isPush) window.scrollTo(0, 0);
+    }, [isPush, routeKey]);
+
     useEffect(() => {
         if (isNumunumuMode) {
             document.documentElement.dataset.numunumuMode = 'true';
@@ -222,8 +243,16 @@ function AppContent() {
                     .bg-accentGold { background-color: ${THEME.accentGold}; }
                 `}</style>
 
+                <AnimatePresence initial={false}>
                 {pathname !== '/secret' && !isNotFound && (
-                    <>
+                    <motion.div
+                        key="chrome"
+                        className="relative z-50"
+                        initial={{ opacity: 0 }}
+                        // 宇宙から戻るときは、ページが目の前に来てから出す。
+                        animate={{ opacity: 1, transition: { duration: 0.3, delay: depthValue.move === 'return' ? getMoveSeconds(depthValue) * 0.88 : 0 } }}
+                        exit={{ opacity: 0, transition: { duration: 0.3 } }}
+                    >
                         <Header onNavigate={handleNavSelect} isOpening={isOpening} />
                         <NavigationDock
                             activePage={activePage}
@@ -231,43 +260,35 @@ function AppContent() {
                             isOpening={isOpening}
                             disabled={isRouteTransitioning || (pathname === '/' && !isCurrentHomeReady)}
                         />
-                    </>
+                    </motion.div>
                 )}
+                </AnimatePresence>
 
                 <Suspense fallback={<LoadingFallback isNumunumuMode={isNumunumuMode} />}>
-                    <LayoutGroup id="site-cube-route-transition">
+                    <RouteDepthContext.Provider value={depthValue}>
                         <div className="relative grid min-h-screen w-full">
+                            <BoxStage />
                             <AnimatePresence mode="sync">
-                                <RouteTransitionFrame
-                                    key={routeKey}
-                                    hasOpaqueBackground={pathname === '/' || pathname === '/works'}
-                                >
+                                <RouteSheet key={routeKey} background={getSheetBackground(pathname)}>
                                 <Routes location={location}>
                             <Route path="/" element={(
-                                <motion.main
-                                    key="home"
-                                    initial={{ opacity: 0 }}
-                                    animate={{ opacity: 1 }}
-                                    exit={{ opacity: 0 }}
-                                    className="relative z-10 w-full h-screen flex flex-col items-center justify-center overflow-hidden bg-white p-4"
+                                <main
+                                    className="relative z-10 w-full h-screen flex flex-col items-center justify-center overflow-hidden p-4"
                                 >
                                     <HomeArtistBackdrop />
-                                    {isCurrentHomeReady && (
-                                        <HomeUpdateNotice onOpenWorks={() => handleNavSelect('works')} reduceMotion={shouldReduceMotion} />
+                                    {(isCurrentHomeReady || isHomeReturning) && (
+                                        <HomeUpdateNotice onOpenWorks={() => handleNavSelect('works')} reduceMotion={shouldReduceMotion} isInPlace={isHomeReturning} />
                                     )}
                                     <div className="relative z-20 mb-16 sm:mb-20">
                                         <MagicCube
                                             onSelect={handleCubeSelect}
                                             onIntroComplete={handleCubeIntroComplete}
-                                            onRouteAnimationComplete={finishRouteTransition}
                                             entryKey={location.key}
                                             isOpening={isOpening}
-                                            layoutId="site-cube"
-                                            isReturningFromWorks={isReturningFromWorks}
                                         />
                                     </div>
                                     <motion.div
-                                        initial={{ opacity: 0 }}
+                                        initial={{ opacity: isHomeReturning ? 1 : 0 }}
                                         animate={{ opacity: isOpening ? 0 : 1 }}
                                         transition={{ delay: shouldReduceMotion ? 0 : 2.5 }}
                                         className="absolute bottom-28 sm:bottom-32 pointer-events-none z-50"
@@ -276,14 +297,13 @@ function AppContent() {
                                             {isNumunumuMode ? NUMUNUMU_TEXT : 'ドラッグして CUBE を回せ。'}
                                         </p>
                                     </motion.div>
-                                </motion.main>
+                                </main>
                             )} />
                             <Route path="/works" element={(
-                                <PageWrapper animatePosition={false}>
+                                <PageWrapper>
                                     <WorksPage
                                         filter={worksFilter}
                                         onFilterChange={setWorksFilter}
-                                        onRouteAnimationComplete={finishRouteTransition}
                                     />
                                 </PageWrapper>
                             )} />
@@ -294,11 +314,17 @@ function AppContent() {
                             <Route path="/secret" element={<SecretPage />} />
                             <Route path="*" element={<NotFoundPage />} />
                                 </Routes>
-                                </RouteTransitionFrame>
+                                </RouteSheet>
                             </AnimatePresence>
                         </div>
-                    </LayoutGroup>
+                    </RouteDepthContext.Provider>
                 </Suspense>
+
+                {DepthTuner && (
+                    <Suspense fallback={null}>
+                        <DepthTuner settings={depthSettings} onChange={setDepthSettings} />
+                    </Suspense>
+                )}
 
                 <div className="absolute bottom-2 right-4 text-[13px] text-gray-500 font-sans pointer-events-none z-0">
                     Copyright © 2026 {isNumunumuMode ? NUMUNUMU_TEXT : 'SANMENso'}
