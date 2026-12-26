@@ -1,0 +1,36 @@
+/* WebGLが使えないときは、この網点の星空だけが残る。 */
+.space-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: #050807;
+  background-image:
+    radial-gradient(#fff 1px, transparent 1.5px), radial-gradient(#fff 1px, transparent 1.5px),
+    radial-gradient(#ffd700 1.5px, transparent 2px),
+    radial-gradient(ellipse at 30% 60%, transparent, #050807 60%),
+    radial-gradient(#2e8b57 1px, transparent 1.5px);
+  background-position:
+    57px 68px,
+    164px 40px,
+    210px 141px,
+    0 0,
+    0 0;
+  background-size:
+    260px 220px,
+    310px 270px,
+    420px 350px,
+    100% 100%,
+    9px 9px;
+  background-repeat: repeat;
+}
+
+.space-view[data-ready] {
+  background-image: none;
+}
+
+.space-view__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+}

@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect, useRef } from 'react';
+import React, { useCallback, useContext, useState, useEffect, useRef } from 'react';
 import { motion, useMotionValue, animate, AnimatePresence, useIsPresent, useReducedMotion } from 'framer-motion';
 import { Music, Palette, RadioTower } from 'lucide-react';
 import { Quaternion } from 'three/src/math/Quaternion.js';
@@ -6,30 +6,36 @@ import { Vector3 } from 'three/src/math/Vector3.js';
 import { Matrix4 } from 'three/src/math/Matrix4.js';
 import { createAnimationLoop } from '../utils/animation-loop';
 import { getCubeReleaseSpeed, shouldIgnoreCubeClick } from '../utils/cubeDrag';
+import { HOME_CUBE_ORIENTATION, HOME_CUBE_PERSPECTIVE, getCubeRotation } from '../utils/cubeFlight';
+import { hasCubeFlight } from '../utils/routeDepth';
+import { canCompleteReturningCubeIntro } from '../utils/routeTransition';
 import { useNumunumu } from '../NumunumuContext';
+import { RouteDepthContext } from '../RouteDepthContext';
+import CubeFlight from './CubeFlight';
 import SecretProfileFace from './SecretProfileFace';
 import AboutPage from './AboutPage';
 import HistoryPage from './HistoryPage';
-import {
-    CUBE_ROUTE_TRANSITION_SECONDS,
-    canCompleteReturningCubeIntro,
-} from '../utils/routeTransition';
+
+const getCubeSize = () => (window.innerWidth < 768 ? 185 : 280);
 
 const MagicCube = ({
     onSelect,
     onIntroComplete,
-    onRouteAnimationComplete,
     entryKey,
     isOpening,
-    layoutId = undefined,
-    isReturningFromWorks = false,
 }) => {
     const { isNumunumuMode } = useNumunumu();
     const shouldReduceMotion = useReducedMotion();
     const isPresent = useIsPresent();
+    const depth = useContext(RouteDepthContext);
+    const isFlying = depth.isMoving && hasCubeFlight(depth);
+    const isReturningFromWorks = hasCubeFlight(depth) && depth.to === 0;
+    // 登場の動きは最初の1回だけなので、ページに来た時点で決める。
+    const [hasFlownIn] = useState(isReturningFromWorks);
     const numuText = 'ぬむぬむとんかつ';
 
     const containerRef = useRef(null);
+    const pageCubeRef = useRef(null);
     
     // Quaternion rotation state
     const loopRef = useRef(null);
@@ -41,7 +47,7 @@ const MagicCube = ({
     };
     const targetQ = useRef(new Quaternion());
     const currentQ = useRef(new Quaternion());
-    const transformMV = useMotionValue('');
+    const transformMV = useMotionValue('rotate(0deg)');
     const introRotationY = useMotionValue(0);
     const introRotationX = useMotionValue(0);
     const rotationSpeed = useRef({ x: 0, y: 0 });
@@ -53,13 +59,12 @@ const MagicCube = ({
     const hasDragged = useRef(false);
     const activePointerId = useRef(null);
     const lastMoveTime = useRef(0);
-    const [cubeSize, setCubeSize] = useState(300);
+    const [cubeSize, setCubeSize] = useState(getCubeSize);
     const [isProfileFlipped, setIsProfileFlipped] = useState(false);
     const [showAbout, setShowAbout] = useState(false);
     const [showHistory, setShowHistory] = useState(false);
     const [isInteractionReady, setIsInteractionReady] = useState(false);
     const introCompletionRef = useRef(false);
-    const returnAnimationCompletionRef = useRef(false);
     const isCubeDisabled = !isPresent || !isInteractionReady;
 
     const markIntroComplete = useCallback(() => {
@@ -84,14 +89,7 @@ const MagicCube = ({
     };    
 
     useEffect(() => {
-        const updateSize = () => {
-            if (window.innerWidth < 768) {
-                setCubeSize(185);
-            } else {
-                setCubeSize(280); 
-            }
-        };
-        updateSize();
+        const updateSize = () => setCubeSize(getCubeSize());
         window.addEventListener('resize', updateSize);
         return () => window.removeEventListener('resize', updateSize);
     }, []);
@@ -102,7 +100,6 @@ const MagicCube = ({
         let introStartTimer;
 
         introCompletionRef.current = false;
-        returnAnimationCompletionRef.current = false;
         setIsInteractionReady(false);
 
         if (!isPresent) return undefined;
@@ -160,11 +157,11 @@ const MagicCube = ({
         if (canCompleteReturningCubeIntro({
             isReturningFromWorks,
             isOpening,
-            hasReturnAnimationCompleted: returnAnimationCompletionRef.current,
+            hasReturnAnimationCompleted: !depth.isMoving,
         })) {
             markIntroComplete();
         }
-    }, [isOpening, isReturningFromWorks, markIntroComplete]);
+    }, [depth.isMoving, isOpening, isReturningFromWorks, markIntroComplete]);
 
     useEffect(() => {
       const math = mathRef.current;
@@ -291,61 +288,23 @@ const MagicCube = ({
     };
 
     const HALF_SIZE = cubeSize / 2;
-    const entryInitial = isReturningFromWorks
-        ? { y: 0, scale: 0.86 }
-        : shouldReduceMotion
-          ? false
-          : { opacity: 0, y: 48, scale: 0.84 };
-    const entryAnimation = isReturningFromWorks
-        ? { y: [0, -64, 0], scale: [0.86, 1.08, 1] }
-        : shouldReduceMotion
-          ? { opacity: 1, y: 0, scale: 1 }
-          : { opacity: [0, 0.72, 1], y: [48, 18, 0], scale: [0.84, 0.94, 1] };
-    const entryTransition = isReturningFromWorks
-        ? {
-            duration: CUBE_ROUTE_TRANSITION_SECONDS,
-            times: [0, 0.5, 1],
-            ease: [0.22, 1, 0.36, 1],
-          }
-        : shouldReduceMotion
-          ? { duration: 0.01 }
-          : { duration: 1.8, times: [0, 0.5, 1], ease: [0.4, 0, 0.2, 1] };
+    const isStill = hasFlownIn || shouldReduceMotion;
+    const entryInitial = isStill ? false : { opacity: 0, y: 48, scale: 0.84 };
+    const entryAnimation = isStill
+        ? { opacity: 1, y: 0, scale: 1 }
+        : { opacity: [0, 0.72, 1], y: [48, 18, 0], scale: [0.84, 0.94, 1] };
+    const entryTransition = isStill
+        ? { duration: 0.01 }
+        : { duration: 1.8, times: [0, 0.5, 1], ease: [0.4, 0, 0.2, 1] };
 
-    return (
-        <div
-            ref={containerRef}
-            data-cube-ready={isInteractionReady && isPresent ? 'true' : 'false'}
-            aria-busy={!isInteractionReady}
-            className={`relative z-20 flex items-center justify-center pl-[100px] md:pl-0 ${isCubeDisabled ? 'pointer-events-none cursor-wait' : 'cursor-grab active:cursor-grabbing'}`}
-            style={{ width: '100%', height: '60vh', perspective: '1200px', touchAction: 'none' }}
-            onPointerDown={handlePointerDown}
-        >
-            <motion.div
-                data-shared-cube="home"
-                layoutId={layoutId}
-                transition={{ layout: { duration: CUBE_ROUTE_TRANSITION_SECONDS, ease: [0.22, 1, 0.36, 1] } }}
-                onLayoutAnimationComplete={onRouteAnimationComplete}
-                style={{ width: cubeSize, height: cubeSize, position: 'relative', zIndex: isReturningFromWorks ? 60 : undefined, transformStyle: 'preserve-3d' }}
-            >
-                <motion.div
-                    data-cube-returning={isReturningFromWorks ? 'true' : 'false'}
-                    initial={entryInitial}
-                    animate={entryAnimation}
-                    transition={entryTransition}
-                    onAnimationComplete={() => {
-                        if (!isReturningFromWorks) return;
-                        returnAnimationCompletionRef.current = true;
-                        if (canCompleteReturningCubeIntro({
-                            isReturningFromWorks,
-                            isOpening,
-                            hasReturnAnimationCompleted: returnAnimationCompletionRef.current,
-                        })) {
-                            markIntroComplete();
-                        }
-                    }}
-                    style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', willChange: 'transform' }}
-                >
-                    <motion.div style={{ width: '100%', height: '100%', position: 'relative', transformStyle: 'preserve-3d', transform: transformMV, willChange: 'transform' }}>
+    const getCurrentRotation = useCallback(() => (
+        isPresent
+            ? getCubeRotation(HOME_CUBE_ORIENTATION)
+            : new Quaternion().setFromRotationMatrix(mathRef.current.matrix)
+    ), [isPresent]);
+
+    const faces = (
+        <>
                 <CubeFace disabled={isCubeDisabled} ariaLabel="Live & Culture作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(0deg)" color="bg-brandGreen" borderColor="border-black" label={<>LIVE &amp;<br />CULTURE</>} icon={<RadioTower className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={(event) => selectFace(event, () => onSelect('live'))} />
                 <CubeFace disabled={isCubeDisabled} ariaLabel="Visual作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateY(90deg)" color="bg-accentGold" borderColor="border-black" label="VISUAL" icon={<Palette className="text-black w-12 h-12 md:w-16 md:h-16" />} textColor="text-black" onClick={(event) => selectFace(event, () => onSelect('visual'))} />
                 <CubeFace disabled={isCubeDisabled} ariaLabel="Music作品を見る" size={cubeSize} halfSize={HALF_SIZE} rotate="rotateX(90deg)" color="bg-red-600" borderColor="border-black" label="MUSIC" icon={<Music className="text-white w-12 h-12 md:w-16 md:h-16" />} textColor="text-white" onClick={(event) => selectFace(event, () => onSelect('music'))} />
@@ -373,10 +332,40 @@ const MagicCube = ({
                         )}
                     </div>
                 } />
-                    <div className="absolute inset-0 m-auto bg-black pointer-events-none" style={{ width: cubeSize * 0.5, height: cubeSize * 0.5, transform: 'translateZ(0)' }} />
+        </>
+    );
+
+    return (
+        <div
+            ref={containerRef}
+            data-cube-ready={isInteractionReady && isPresent ? 'true' : 'false'}
+            aria-busy={!isInteractionReady}
+            className={`relative z-20 flex items-center justify-center pl-[100px] md:pl-0 ${isCubeDisabled ? 'pointer-events-none cursor-wait' : 'cursor-grab active:cursor-grabbing'}`}
+            style={{ width: '100%', height: '60vh', touchAction: 'none' }}
+            onPointerDown={handlePointerDown}
+        >
+            <div
+                ref={pageCubeRef}
+                data-shared-cube="home"
+                style={{ width: cubeSize, height: cubeSize, position: 'relative', visibility: isFlying ? 'hidden' : undefined }}
+            >
+                <motion.div
+                    initial={entryInitial}
+                    animate={entryAnimation}
+                    transition={entryTransition}
+                    style={{ width: '100%', height: '100%', position: 'relative', willChange: 'transform' }}
+                >
+                    <motion.div style={{ width: '100%', height: '100%', position: 'relative', '--cube-rotation': transformMV }}>
+                        {faces}
                     </motion.div>
                 </motion.div>
-            </motion.div>
+            </div>
+
+            {isFlying && (
+                <CubeFlight depth={depth} homeCubeRef={pageCubeRef} homeSize={cubeSize} getHomeRotation={getCurrentRotation}>
+                    {faces}
+                </CubeFlight>
+            )}
 
             <AnimatePresence>
                 {showAbout && <AboutPage onClose={() => setShowAbout(false)} />}
@@ -386,6 +375,11 @@ const MagicCube = ({
     );
 };
 
+/*
+ * 6面を1つの立体(preserve-3d)にまとめると、ブラウザが前後関係のために面を切り分け、
+ * 細くなった切れ端の黒い縁を画面へ引き伸ばして描くことがある。
+ * 凸な立体は裏向きの面を隠すだけで正しく見えるので、面ごとに独立して変形する。
+ */
 const CubeFace = ({
     disabled = false,
     ariaLabel,
@@ -415,7 +409,7 @@ const CubeFace = ({
             style={{
                 width: size,
                 height: size,
-                transform: `${rotate} translateZ(${halfSize}px)`,
+                transform: `perspective(var(--cube-perspective, ${HOME_CUBE_PERSPECTIVE}px)) var(--cube-rotation) ${rotate} translateZ(${halfSize}px)`,
                 backfaceVisibility: 'hidden',
                 WebkitBackfaceVisibility: 'hidden',
             }}

@@ -10,8 +10,8 @@ const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false })
         { id: 'home', label: 'HOME', icon: Home },
         { id: 'works', label: 'WORKS', icon: Tag },
         { id: 'contents', label: 'CONTENTS', icon: Gamepad2 },
-        { id: 'links', label: 'LINKS', icon: Globe },
         { id: 'contact', label: 'CONTACT', icon: Send },
+        { id: 'links', label: 'LINKS', icon: Globe },
 
     ];
 

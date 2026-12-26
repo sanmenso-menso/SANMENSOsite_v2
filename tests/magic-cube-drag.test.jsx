@@ -10,8 +10,8 @@ let onSelect;
 
 const settle = () => act(async () => { await new Promise((resolve) => { setTimeout(resolve, 60); }); });
 const getRotation = () => [...container.querySelectorAll('div')]
-  .map((element) => element.style.transform)
-  .find((transform) => transform.startsWith('matrix3d'));
+  .map((element) => element.style.getPropertyValue('--cube-rotation'))
+  .find((rotation) => rotation.startsWith('matrix3d'));
 const pointer = async (type, x, options = {}) => {
   const target = type === 'pointerdown' ? container.querySelector('[data-cube-ready]') : window;
   await act(async () => target.dispatchEvent(new PointerEvent(type, {
@@ -86,4 +86,11 @@ it('ドラッグ後もキーボードで面を選べ、ドラッグ直後のク�
   expect(onSelect).not.toHaveBeenCalled();
   await clickMusic(0);
   expect(onSelect).toHaveBeenCalledExactlyOnceWith('music');
+});
+
+it('面を1つの立体にまとめず、それぞれ独立して変形する', () => {
+  expect(container.innerHTML).not.toContain('preserve-3d');
+  const faces = [...container.querySelectorAll('button')];
+  expect(faces).toHaveLength(6);
+  for (const face of faces) expect(face.style.transform).toMatch(/^perspective\(.+\) var\(--cube-rotation\) rotate/);
 });

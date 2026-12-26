@@ -69,7 +69,7 @@ const decorateWorks = (works, isNumunumuMode, numuText) => {
   }));
 };
 
-const WorksPage = ({ filter = 'all', onFilterChange = () => {}, onRouteAnimationComplete }) => {
+const WorksPage = ({ filter = 'all', onFilterChange = () => {} }) => {
   const { isNumunumuMode } = useNumunumu();
   const shouldReduceMotion = useReducedMotion();
   const numuText = NUMUNUMU_TEXT;
@@ -318,7 +318,7 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {}, onRouteAnimation
                 </span>
               </p>
             </div>
-            <WorkFilterCube category={filter} onRouteAnimationComplete={onRouteAnimationComplete} />
+            <WorkFilterCube category={filter} />
           </div>
 
           <div className="works-control-panel" aria-label="作品の絞り込みと表示方法">

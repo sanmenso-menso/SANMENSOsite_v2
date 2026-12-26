@@ -15,26 +15,15 @@
   display: grid;
   min-height: 13rem;
   place-items: center;
-  perspective: 900px;
 }
 
 .work-filter-cube {
   position: relative;
   width: var(--work-cube-size);
   height: var(--work-cube-size);
-  transform: rotateX(var(--work-cube-rotate-x)) rotateY(var(--work-cube-rotate-y));
-  transform-style: preserve-3d;
-  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.work-filter-cube-route {
-  display: grid;
-  width: var(--work-cube-size);
-  height: var(--work-cube-size);
-  place-items: center;
-  transform-style: preserve-3d;
-}
-
+/* 6面を1つの立体(preserve-3d)にまとめない理由は、MagicCube.jsxのCubeFaceを参照。 */
 .work-filter-cube__face {
   position: absolute;
   inset: 0;
@@ -47,43 +36,53 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   text-align: center;
+  transform: perspective(var(--cube-perspective)) var(--cube-rotation) var(--face-rotation)
+    translateZ(calc(var(--work-cube-size) / 2));
 }
 
-.work-filter-cube__face--front span {
+.work-filter-cube-stage .work-filter-cube__face {
+  transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.work-filter-cube__label {
+  opacity: var(--cube-label-opacity, 1);
+}
+
+.work-filter-cube__face--front .work-filter-cube__label {
   line-height: 1.05;
 }
 
 .work-filter-cube__face--front {
   background: #67d894;
-  transform: translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateY(0deg);
 }
 
 .work-filter-cube__face--back {
   background: #111;
   color: #ffd700;
-  transform: rotateY(180deg) translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateY(180deg);
 }
 
 .work-filter-cube__face--right {
   background: #ffd700;
-  transform: rotateY(90deg) translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateY(90deg);
 }
 
 .work-filter-cube__face--left {
   background: #fff;
-  transform: rotateY(-90deg) translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateY(-90deg);
 }
 
 .work-filter-cube__face--top {
   background: #f65151;
   color: #fff;
-  transform: rotateX(90deg) translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateX(90deg);
 }
 
 .work-filter-cube__face--bottom {
   background: #111;
   color: #fff;
-  transform: rotateX(-90deg) translateZ(calc(var(--work-cube-size) / 2));
+  --face-rotation: rotateX(-90deg);
 }
 
 .works-control-panel {
@@ -1083,7 +1082,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .work-filter-cube,
+  .work-filter-cube-stage .work-filter-cube__face,
   .works-control-button,
   .works-flow-item,
   .work-card {
