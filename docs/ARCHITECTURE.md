@@ -20,6 +20,8 @@ React Routerがclient-side routingを担い、Framer Motionが画面遷移と主
 
 `AppShell` は従来サイトとポートフォリオの必要な側だけを読み込む。Framer Motionと作品データを `AppShell` や `PortfolioPage` から静的importしない（`tests/loading-boundaries.test.js` で確認する）。従来サイトでは `App.jsx` とpage本体を同時に取得し、読み込みの往復を増やさない。
 
+公開すると前の版の `assets/` は消えるため、開いたままのtabから別のpageへ移ると読み込みに失敗する。遅延読み込みには `lazy` を直接使わず `src/utils/lazyWithReload.js` を通し、失敗したら1度だけ自動で再読み込みする。同じ版では繰り返さず（sessionStorageに版ごとに記録する）、それでも失敗したとき、offlineのとき、記録できないときは `AppErrorBoundary` のエラー画面を表示する。先読み（`preloadPage`）の失敗では再読み込みしない。
+
 `numunumu` の連続キー入力で有効になるnumu modeは `NumunumuContext` がsession内の全routeへ共有する。状態は永続化せず、browser reloadで通常表示へ戻る。
 
 WORKSのFLOW表示は同一作品列を前後へ連結し、scroll位置を循環させて自動再生と手動のdrag、swipe、短い慣性移動、keyboard操作を両立する。操作可能な作品cardは中央の1列だけとし、前後の複製は読み上げとfocusの対象外にする。

@@ -13,6 +13,7 @@ import LoadingFallback from './components/LoadingFallback';
 import NavigationDock from './components/NavigationDock';
 import RouteSheet from './components/RouteSheet';
 import { pageLoaders } from './pageLoaders';
+import { lazyWithReload } from './utils/lazyWithReload';
 import { activatesNumunumuMode, advanceNumunumuInput } from './utils/numunumu';
 import {
     ROUTE_TRANSITION_LOCK_MS,
@@ -24,13 +25,13 @@ import { DEFAULT_DEPTH_SETTINGS, getRouteMove, hasCubeFlight } from './utils/rou
 import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
 import { CONTENT_TITLES, getPageTitle, isKnownPath, normalizePathname } from './utils/routes';
 
-const MagicCube = lazy(pageLoaders.home);
-const WorksPage = lazy(pageLoaders.works);
-const LinksPage = lazy(pageLoaders.links);
-const ContactPage = lazy(pageLoaders.contact);
-const ContentsPage = lazy(pageLoaders.contents);
-const SecretPage = lazy(pageLoaders.secret);
-const NotFoundPage = lazy(pageLoaders.notFound);
+const MagicCube = lazyWithReload(pageLoaders.home);
+const WorksPage = lazyWithReload(pageLoaders.works);
+const LinksPage = lazyWithReload(pageLoaders.links);
+const ContactPage = lazyWithReload(pageLoaders.contact);
+const ContentsPage = lazyWithReload(pageLoaders.contents);
+const SecretPage = lazyWithReload(pageLoaders.secret);
+const NotFoundPage = lazyWithReload(pageLoaders.notFound);
 const DepthTuner = import.meta.env.DEV ? lazy(() => import('./components/DepthTuner')) : null;
 
 const PageWrapper = ({ children }) => (

@@ -1,6 +1,6 @@
 import { isKnownPath, normalizePathname } from './utils/routes';
 
-/** App.jsx の lazy と preloadPage が同じ import を共有する。 */
+/** App.jsx の lazyWithReload と preloadPage が同じ import を共有する。 */
 export const pageLoaders = {
     home: () => import('./components/MagicCube'),
     works: () => import('./pages/WorksPage'),
@@ -17,7 +17,7 @@ export const getPageKey = (pathname) => {
     return path.split('/')[1] || 'home';
 };
 
-/** App.jsx の到着を待たずに取得を始める。失敗は lazy 側の import が報告する。 */
+/** App.jsx の到着を待たずに取得を始める。失敗は lazyWithReload 側の import が扱う。 */
 export const preloadPage = (pathname) => {
     pageLoaders[getPageKey(pathname)]?.().catch(() => {});
 };
