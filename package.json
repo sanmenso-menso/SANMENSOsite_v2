@@ -23,7 +23,8 @@
     "format": "prettier --write package.json postcss.config.js src/tailwind-compat.css vite.config.js eslint.config.js prettier.config.js vitest.config.js jsconfig.json scripts/*.js server/*.js functions/api/*.js tests/*.js public/_routes.json ASSETS.md LICENSE.md .github/workflows/*.yml portfolio.config.json portfolio-media.json portfolio-numbers.json PORTFOLIO.md CONTACT-SETUP.md src/utils/portfolio.js src/utils/portfolio-presentation.js src/utils/portfolio-numbers.js src/config/portfolio.js src/components/PortfolioMasks.jsx src/components/PortfolioBackdrop.jsx src/components/PortfolioAboutTypography.jsx src/components/PortfolioContactForm.jsx src/components/PortfolioWorkNumber.jsx src/pages/PortfolioPage.jsx src/pages/PortfolioPage.css",
     "format:check": "prettier --check package.json postcss.config.js src/tailwind-compat.css vite.config.js eslint.config.js prettier.config.js vitest.config.js jsconfig.json scripts/*.js server/*.js functions/api/*.js tests/*.js public/_routes.json ASSETS.md LICENSE.md .github/workflows/*.yml portfolio.config.json portfolio-media.json portfolio-numbers.json PORTFOLIO.md CONTACT-SETUP.md src/utils/portfolio.js src/utils/portfolio-presentation.js src/utils/portfolio-numbers.js src/config/portfolio.js src/components/PortfolioMasks.jsx src/components/PortfolioBackdrop.jsx src/components/PortfolioAboutTypography.jsx src/components/PortfolioContactForm.jsx src/components/PortfolioWorkNumber.jsx src/pages/PortfolioPage.jsx src/pages/PortfolioPage.css",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
-    "portfolio:sync": "node scripts/sync-portfolio.js"
+    "portfolio:sync": "node scripts/sync-portfolio.js",
+    "preview:video": "node scripts/record-preview.js"
   },
   "dependencies": {
     "framer-motion": "^10.18.0",
