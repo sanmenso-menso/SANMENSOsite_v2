@@ -24,6 +24,8 @@ React Routerがclient-side routingを担い、Framer Motionが画面遷移と主
 
 `numunumu` の連続キー入力で有効になるnumu modeは `NumunumuContext` がsession内の全routeへ共有する。状態は永続化せず、browser reloadで通常表示へ戻る。
 
+WORKSはidの大きい順を新しい順として並べる。あとから追加する以前の作品には、新しいidと一緒に `order`（前後の作品のidの間の値）を付け、本来の時期に並べる。
+
 WORKSのFLOW表示は同一作品列を前後へ連結し、scroll位置を循環させて自動再生と手動のdrag、swipe、短い慣性移動、keyboard操作を両立する。操作可能な作品cardは中央の1列だけとし、前後の複製は読み上げとfocusの対象外にする。
 
 WORKSの射的modeはFLOW表示上だけで動作する一時的なgame UIである。filter状態にかかわらず全category・全project typeを景品として表示し、高さと傾きを揃えたまま動き続ける。中央固定の照準へ弾丸が到達した時点で命中を判定し、左右への命中は景品を反対方向へずらすだけで再射撃でき、中央命中だけが景品を落として加点する。得点はORIGINAL 400点、CLIENT 600点をbaseとし、横断属性ごとに100点を加算する。高得点の景品ほど小さく、上下に浮遊して難易度が上がる。scoreと命中状態はmode終了時にresetし、終了後は最終scoreを一時表示する。

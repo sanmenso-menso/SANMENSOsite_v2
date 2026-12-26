@@ -58,6 +58,11 @@ export const clampWorkPage = (page, totalPages) => {
   return Math.min(Math.max(1, normalizedPage), lastPage);
 };
 
+/** あとから追加した以前の作品は、idの代わりにorderで本来の時期に並べる。 */
+const getWorkOrder = (work) => work.order ?? work.id;
+
+export const compareNewestFirst = (a, b) => getWorkOrder(b) - getWorkOrder(a);
+
 export const filterAndSortWorks = (works, { category = 'all', workKind = 'original' } = {}) => {
   const normalizedCategory = isWorkCategory(category) ? category : 'all';
   const normalizedKind = isWorkKind(workKind) ? workKind : 'original';
@@ -65,11 +70,11 @@ export const filterAndSortWorks = (works, { category = 'all', workKind = 'origin
   return [...works]
     .filter((work) => workMatchesCategory(work, normalizedCategory))
     .filter((work) => work.workKind === normalizedKind)
-    .sort((a, b) => b.id - a.id);
+    .sort(compareNewestFirst);
 };
 
 export const sortWorksForFlow = (works, { workKind = 'original' } = {}) => {
   const normalizedKind = isWorkKind(workKind) ? workKind : 'original';
 
-  return [...works].filter((work) => work.workKind === normalizedKind).sort((a, b) => b.id - a.id);
+  return [...works].filter((work) => work.workKind === normalizedKind).sort(compareNewestFirst);
 };

@@ -30,6 +30,18 @@
 | `youtube-sDP95docQeA.webp`   | [音楽と夢想](https://youtu.be/sDP95docQeA) の公開サムネイル。                                                                                 |
 | `youtube-ssPrdDRpBZw.webp`   | [電脳 / 32 Observers Chorus cover](https://youtu.be/ssPrdDRpBZw) の公開サムネイル。                                                           |
 
+次の画像は、従来の `/works` と共用するため `public/images/` に置いています（2026-12-27追加）。同じく最大1280pxのWebPへ変換し、メタデータを除去しています。
+
+| 保存画像                                  | 出典・クレジット                                                                                                        |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `looping-the-rooms-light.webp`            | [ループザルーム　光 / We are in Drum'n'Bass](https://www.nicovideo.jp/watch/sm46703577) の公開サムネイル。映像: .+      |
+| `ongaku-no-tobira.webp`                   | [音楽の扉](https://youtu.be/ppWy7s4WodA) の公開サムネイル。イラスト: へんなの                                           |
+| `missca.webp`                             | [Missca](https://sanmenso.bandcamp.com/album/missca) の作品ページの公開ジャケット画像。                                 |
+| `majo-a.webp`                             | [魔女[A]](https://www.nicovideo.jp/watch/sm47165038) の公開サムネイル。イラスト: 澄川 鈴                                |
+| `internet-nanochiffon-explorer-2026.webp` | [Internet nanochiffon Explorer 2026 告知](https://x.com/clubnanochiffon/status/2121543665076281592)。三面相の参加: DJ。 |
+| `internet-wo-kakenukero.webp`             | [インターネットを駆け抜けろ！またはネオ・ネット渋谷系](https://youtu.be/KXX2ws_WPEo) の公開サムネイル。                 |
+| `ongaku-ni-oiteikareru.webp`              | [音楽に置いて行かれる](https://youtu.be/lDQGQn1u7tI) の公開サムネイル。イラスト: 彼岸雨                                 |
+
 今後のYouTube補完画像は、ファイル名 `youtube-{動画ID}.webp` とJSONの作品URLで出典を追跡できます。取得先は `https://i.ytimg.com/vi/{動画ID}/maxresdefault.jpg`、未提供時は `hqdefault.jpg` です。
 
 ## SoundCloud作品の公開画像（2026-10-07）

@@ -1,10 +1,24 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-10-07T14:38:17.141Z",
+  "generatedAt": "2026-12-26T21:10:32.488Z",
   "works": [
     {
+      "id": "work-e03cd87d",
+      "number": 52,
+      "category": "案件",
+      "title": "Internet nanochiffon Explorer 2026",
+      "artist": "",
+      "roles": [
+        "DJ"
+      ],
+      "date": "2026-12-26",
+      "url": "https://x.com/clubnanochiffon/status/2121543665076281592",
+      "image": "/images/internet-nanochiffon-explorer-2026.webp",
+      "description": ""
+    },
+    {
       "id": "work-de501c58",
-      "number": 49,
+      "number": 51,
       "category": "案件",
       "title": "サブリメる",
       "artist": "星界",
@@ -20,7 +34,7 @@
     },
     {
       "id": "work-a67b0cba",
-      "number": 48,
+      "number": 50,
       "category": "案件",
       "title": "おお阪 IN DA PARTY!2",
       "artist": "",
@@ -30,6 +44,35 @@
       "date": "2026-08-28",
       "url": "https://x.com/Quartz_Tea/status/2093315174803673227",
       "image": "/images/portfolio/osaka-in-da-party-2.webp",
+      "description": ""
+    },
+    {
+      "id": "work-04b5a66f",
+      "number": 48,
+      "category": "案件",
+      "title": "音楽の扉 / 星界",
+      "artist": "風祭瑛紀＆stellar",
+      "roles": [
+        "メロディ",
+        "調声"
+      ],
+      "date": "2026-08-22",
+      "url": "https://youtu.be/ppWy7s4WodA",
+      "image": "/images/ongaku-no-tobira.webp",
+      "description": ""
+    },
+    {
+      "id": "work-ea22cd20",
+      "number": 49,
+      "category": "案件",
+      "title": "ループザルーム　光 / We are in Drum'n'Bass",
+      "artist": "あなざ～せかい",
+      "roles": [
+        "リミックス"
+      ],
+      "date": "2026-08-22",
+      "url": "https://www.nicovideo.jp/watch/sm46703577",
+      "image": "/images/looping-the-rooms-light.webp",
       "description": ""
     },
     {
@@ -708,6 +751,48 @@
   ],
   "activities": [
     {
+      "id": "work-e03cd87d",
+      "category": "案件",
+      "title": "Internet nanochiffon Explorer 2026",
+      "artist": "",
+      "roles": [
+        "DJ"
+      ],
+      "date": "2026-12-26",
+      "url": "https://x.com/clubnanochiffon/status/2121543665076281592",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-1309a6c9",
+      "category": "オリジナル",
+      "title": "魔女[A] / 星界",
+      "artist": "三面相",
+      "roles": [
+        "作曲",
+        "編曲",
+        "映像"
+      ],
+      "date": "2026-12-15",
+      "url": "https://www.nicovideo.jp/watch/sm47165038",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-2f64dbdb",
+      "category": "オリジナル",
+      "title": "Missca",
+      "artist": "三面相",
+      "roles": [
+        "作曲",
+        "編曲"
+      ],
+      "date": "2026-11-12",
+      "url": "https://sanmenso.bandcamp.com/album/missca",
+      "image": "",
+      "description": ""
+    },
+    {
       "id": "work-de501c58",
       "category": "案件",
       "title": "サブリメる",
@@ -732,6 +817,33 @@
       ],
       "date": "2026-08-28",
       "url": "https://x.com/Quartz_Tea/status/2093315174803673227",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-04b5a66f",
+      "category": "案件",
+      "title": "音楽の扉 / 星界",
+      "artist": "風祭瑛紀＆stellar",
+      "roles": [
+        "メロディ",
+        "調声"
+      ],
+      "date": "2026-08-22",
+      "url": "https://youtu.be/ppWy7s4WodA",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-ea22cd20",
+      "category": "案件",
+      "title": "ループザルーム　光 / We are in Drum'n'Bass",
+      "artist": "あなざ～せかい",
+      "roles": [
+        "リミックス"
+      ],
+      "date": "2026-08-22",
+      "url": "https://www.nicovideo.jp/watch/sm46703577",
       "image": "",
       "description": ""
     },
@@ -1098,6 +1210,20 @@
       ],
       "date": "2025-08-28",
       "url": "https://soundcloud.com/sanmenso/it-started-to-rein",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-f85b1662",
+      "category": "オリジナル",
+      "title": "音楽に置いて行かれる / 羽累",
+      "artist": "三面相",
+      "roles": [
+        "作曲",
+        "編曲"
+      ],
+      "date": "2025-08-27",
+      "url": "https://youtu.be/lDQGQn1u7tI",
       "image": "",
       "description": ""
     },
@@ -1475,6 +1601,20 @@
       ],
       "date": "2024-08-16",
       "url": "https://lostfrog.bandcamp.com/album/super-murakami-best-hits",
+      "image": "",
+      "description": ""
+    },
+    {
+      "id": "work-3a78059c",
+      "category": "オリジナル",
+      "title": "インターネットを駆け抜けろ！またはネオ・ネット渋谷系 / 可不",
+      "artist": "三面相",
+      "roles": [
+        "作曲",
+        "編曲"
+      ],
+      "date": "2024-06-30",
+      "url": "https://youtu.be/KXX2ws_WPEo",
       "image": "",
       "description": ""
     },
