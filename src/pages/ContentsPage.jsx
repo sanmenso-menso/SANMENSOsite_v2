@@ -1,12 +1,13 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 import AccessibleDialog from '../components/AccessibleDialog';
+import { lazyWithReload } from '../utils/lazyWithReload';
 
-const PopVectorPlayer = lazy(() => import('../components/PopVectorPlayer'));
-const KineticVisualizer = lazy(() => import('../components/KineticVisualizer'));
+const PopVectorPlayer = lazyWithReload(() => import('../components/PopVectorPlayer'));
+const KineticVisualizer = lazyWithReload(() => import('../components/KineticVisualizer'));
 
 const contents = [
     {

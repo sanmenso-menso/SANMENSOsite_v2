@@ -1,9 +1,11 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import React, { lazy, Suspense, useState, useEffect, useRef, useMemo } from 'react';
-const VectorSodaCan = lazy(() => import('./VectorSodaCan'));
+import React, { Suspense, useState, useEffect, useRef, useMemo } from 'react';
 import { Play, Pause, SkipBack, SkipForward, X } from 'lucide-react';
 import { SONGS } from '../data/songs';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
+import { lazyWithReload } from '../utils/lazyWithReload';
+
+const VectorSodaCan = lazyWithReload(() => import('./VectorSodaCan'));
 
 // -----------------------------------------------------------------------------
 // CONSTANTS & ASSETS

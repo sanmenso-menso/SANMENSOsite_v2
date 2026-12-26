@@ -1,19 +1,20 @@
-import React, { Suspense, lazy, useEffect } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { Helmet, HelmetProvider } from 'react-helmet-async';
 import { SITE_META } from './config/site';
 import AppErrorBoundary from './components/AppErrorBoundary';
 import LoadingFallback from './components/LoadingFallback';
 import { preloadPage } from './pageLoaders';
+import { lazyWithReload } from './utils/lazyWithReload';
 import { reportClientError } from './utils/reportClientError';
 import { PORTFOLIO_PAGES, resolvePortfolioPath } from './utils/routes';
 
 // 従来サイトと独立ポートフォリオは、互いのコードを読み込まない。
-const App = lazy(() => {
+const App = lazyWithReload(() => {
     preloadPage(window.location.pathname);
     return import('./App');
 });
-const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
+const PortfolioPage = lazyWithReload(() => import('./pages/PortfolioPage'));
 
 const GlobalErrorReporter = () => {
     useEffect(() => {
