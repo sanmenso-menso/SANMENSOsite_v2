@@ -88,7 +88,7 @@ describe('published content integrity', () => {
       expect(WORKS_DATA.find((work) => work.id === Number(id))?.type).toBe(category);
     }
 
-    for (const id of [33, 50, 52, 63, 65]) {
+    for (const id of [33, 50, 52, 63, 65, 69]) {
       expect(WORKS_DATA.find((work) => work.id === id)?.categories).toEqual(['music', 'visual']);
     }
   });

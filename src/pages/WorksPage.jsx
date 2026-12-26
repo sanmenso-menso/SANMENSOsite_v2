@@ -25,6 +25,7 @@ import { NUMUNUMU_IMAGE, NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 import { workCardImage } from '../utils/responsive-image';
 import {
   clampWorkPage,
+  compareNewestFirst,
   filterAndSortWorks,
   getWorkAttributeLabel,
   getWorkCategories,
@@ -235,7 +236,7 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {} }) => {
 
   const flowWorks = useMemo(() => {
     const sorted = isShootingMode
-      ? [...WORKS_DATA].sort((a, b) => b.id - a.id)
+      ? [...WORKS_DATA].sort(compareNewestFirst)
       : sortWorksForFlow(WORKS_DATA, {
           workKind,
         });

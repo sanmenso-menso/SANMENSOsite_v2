@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { WORKS_DATA } from '../src/constants.js';
 import {
   clampWorkPage,
+  compareNewestFirst,
   filterAndSortWorks,
   getWorkAttributeLabel,
   getWorkCategories,
@@ -18,13 +19,13 @@ import {
 
 describe('work filtering', () => {
   it.each([
-    ['original', 'all', 31],
-    ['original', 'music', 27],
+    ['original', 'all', 37],
+    ['original', 'music', 33],
     ['original', 'live', 2],
-    ['original', 'visual', 6],
-    ['client', 'all', 34],
-    ['client', 'music', 12],
-    ['client', 'live', 22],
+    ['original', 'visual', 7],
+    ['client', 'all', 41],
+    ['client', 'music', 18],
+    ['client', 'live', 23],
     ['client', 'visual', 1],
   ])('filters %s / %s and keeps newest work first', (workKind, category, expected) => {
     const works = filterAndSortWorks(WORKS_DATA, { workKind, category });
@@ -34,9 +35,15 @@ describe('work filtering', () => {
     if (category !== 'all') {
       expect(works.every((work) => workMatchesCategory(work, category))).toBe(true);
     }
-    expect(works.map((work) => work.id)).toEqual(
-      works.map((work) => work.id).toSorted((a, b) => b - a),
-    );
+    expect(works).toEqual(works.toSorted(compareNewestFirst));
+  });
+
+  it('places older works added later at their own time instead of first', () => {
+    const ids = WORKS_DATA.toSorted(compareNewestFirst).map((work) => work.id);
+
+    expect(ids.slice(0, 6)).toEqual([70, 69, 68, 67, 66, 65]);
+    expect(ids.slice(ids.indexOf(42), ids.indexOf(41) + 1)).toEqual([42, 74, 73, 72, 41]);
+    expect(ids.slice(ids.indexOf(10), ids.indexOf(9) + 1)).toEqual([10, 71, 9]);
   });
 
   it('uses safe defaults for unsupported filters without mutating source data', () => {
@@ -46,7 +53,7 @@ describe('work filtering', () => {
       category: 'unsupported',
     });
 
-    expect(result).toHaveLength(31);
+    expect(result).toHaveLength(37);
     expect(result.every((work) => work.workKind === 'original')).toBe(true);
     expect(source).toEqual(WORKS_DATA);
     expect(result).not.toBe(source);
@@ -60,8 +67,8 @@ describe('work filtering', () => {
   });
 
   it('keeps the confirmed individual and compilation classifications', () => {
-    const originalIds = [7, 12, 13, 47, 63];
-    const clientIds = [15, 16, 20, 23, 25, 29, 39, 49, 53, 55, 61, 62, 64, 65];
+    const originalIds = [7, 12, 13, 47, 63, 66, 67, 69];
+    const clientIds = [15, 16, 20, 23, 25, 29, 39, 49, 53, 55, 61, 62, 64, 65, 70, 78];
 
     for (const id of originalIds) {
       expect(WORKS_DATA.find((work) => work.id === id)?.workKind).toBe('original');
@@ -76,16 +83,14 @@ describe('work filtering', () => {
       workKind: 'client',
     });
 
-    expect(works).toHaveLength(34);
+    expect(works).toHaveLength(41);
     expect(works.every((work) => work.workKind === 'client')).toBe(true);
-    expect(works.filter((work) => workMatchesCategory(work, 'music'))).toHaveLength(12);
-    expect(works.map((work) => work.id)).toEqual(
-      works.map((work) => work.id).toSorted((a, b) => b - a),
-    );
+    expect(works.filter((work) => workMatchesCategory(work, 'music'))).toHaveLength(18);
+    expect(works).toEqual(works.toSorted(compareNewestFirst));
   });
 
   it('keeps cross-disciplinary work visible in every assigned category', () => {
-    for (const id of [33, 50, 52, 63, 65]) {
+    for (const id of [33, 50, 52, 63, 65, 69]) {
       const work = WORKS_DATA.find((candidate) => candidate.id === id);
 
       expect(getWorkCategories(work)).toEqual(['music', 'visual']);
