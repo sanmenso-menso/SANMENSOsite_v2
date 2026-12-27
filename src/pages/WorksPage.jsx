@@ -299,7 +299,7 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {} }) => {
 
   return (
     <div
-      className={`works-page min-h-screen bg-white px-4 py-8 md:px-6${
+      className={`works-page min-h-screen px-4 py-8 md:px-6${
         isShootingMode ? ' works-page--shooting' : ''
       }`}
     >

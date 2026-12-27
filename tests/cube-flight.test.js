@@ -21,7 +21,7 @@ const works = {
   perspective: 900,
   rotation: getCubeRotation(getWorkCubeOrientation('music')),
 };
-const flight = { home, works, from: 0, to: 1, strength: 1 };
+const flight = { home, works, from: 0, to: 1 };
 
 describe('HOMEとWORKSの間を飛ぶCube', () => {
   it('両端では、それぞれのページのCubeとぴったり重なる', () => {
@@ -61,13 +61,5 @@ describe('HOMEとWORKSの間を飛ぶCube', () => {
     [0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, 0, 0, 0, 0, 1].forEach((value, index) =>
       expect(matrix[index]).toBeCloseTo(value),
     );
-  });
-
-  it('強さを極端にしても、計算が壊れない', () => {
-    for (const strength of [0, 5])
-      for (let progress = 0; progress <= 1; progress += 0.1)
-        expect(JSON.stringify(getFlightPose({ ...flight, strength, progress }))).not.toMatch(
-          /NaN|Infinity|null/,
-        );
   });
 });

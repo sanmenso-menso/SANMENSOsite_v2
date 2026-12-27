@@ -1,4 +1,4 @@
-/** 裏ページの宇宙から、箱の中を手前へ遡ってHOMEへ着くまで。 --path secret で使う。 */
+/** 裏ページの宇宙から穴を抜けて引き、振り向いてHOMEへ駆け寄るまで。 --path secret で使う。 */
 export default async ({ run, wait, click, start, hold }) => {
   await wait(2500);
   await run(

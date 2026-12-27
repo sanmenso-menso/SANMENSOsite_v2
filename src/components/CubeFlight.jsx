@@ -11,7 +11,7 @@ import { WorkCubeFaces } from './WorkFilterCube';
 
 const SKIN = { position: 'absolute', left: 0, top: 0 };
 
-/** 仕切りの動きを除いた、ページの中でのCubeの中心と大きさ。ブラウザが描く位置に合わせて1px単位にする。 */
+/** ページの動きを除いた、ページの中でのCubeの中心と大きさ。ブラウザが描く位置に合わせて1px単位にする。 */
 const measure = (cube) => {
   const layer = cube.closest('[data-route-layer]');
   const board = layer.firstElementChild;
@@ -34,7 +34,7 @@ const measure = (cube) => {
 const CubeFlight = ({ depth, homeCubeRef, homeSize, getHomeRotation, children }) => {
   const homeSkinRef = useRef(null);
   const workSkinRef = useRef(null);
-  const { from, to, strength, progress } = depth;
+  const { from, to, progress } = depth;
 
   useLayoutEffect(() => {
     const workCube = document.querySelector('[data-shared-cube="works"]');
@@ -57,7 +57,7 @@ const CubeFlight = ({ depth, homeCubeRef, homeSize, getHomeRotation, children })
       skin.style.setProperty('--cube-rotation', toCubeTransform(pose.rotation));
     };
     const apply = (value) => {
-      const pose = getFlightPose({ home, works, from, to, strength, progress: value });
+      const pose = getFlightPose({ home, works, from, to, progress: value });
       place(homeSkinRef.current, home.size, pose);
       place(workSkinRef.current, works.size, pose);
       homeSkinRef.current.style.visibility = pose.skin >= 1 ? 'hidden' : '';
@@ -67,7 +67,7 @@ const CubeFlight = ({ depth, homeCubeRef, homeSize, getHomeRotation, children })
     };
     apply(progress.get());
     return progress.on('change', apply);
-  }, [from, to, strength, progress, homeCubeRef, getHomeRotation]);
+  }, [from, to, progress, homeCubeRef, getHomeRotation]);
 
   return createPortal(
     <div

@@ -5,7 +5,7 @@ import { showSpace } from '../utils/space';
 import { SPACE_COLORS } from '../utils/spaceView';
 import './SpaceView.css';
 
-/** 箱の外の宇宙。getViewは毎コマ呼ばれ、見る人の位置を返す。 */
+/** 壁の穴の向こうの宇宙。getViewは毎コマ呼ばれ、見る人の位置を返す。 */
 const SpaceView = ({ getView, colors = SPACE_COLORS }) => {
   const isStill = useReducedMotion();
   const { space } = useContext(RouteDepthContext);

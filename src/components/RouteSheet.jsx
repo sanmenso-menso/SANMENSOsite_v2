@@ -1,14 +1,10 @@
 import React, { useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, usePresence } from 'framer-motion';
 import { RouteDepthContext } from '../RouteDepthContext';
-import { getMoveSeconds, getSheetPose } from '../utils/boxMoves';
+import { getMoveSeconds, getSheetPose } from '../utils/pageMoves';
+import { getViewport } from '../utils/viewport';
 
-const getViewport = () => ({
-  width: document.documentElement.clientWidth,
-  height: window.innerHeight,
-});
-
-/** 1ページぶんの仕切り。去るページにも、最新の移動の種類がcontextから届く。 */
+/** 1ページぶんの中身を、移動の進み具合に合わせて動かす。去るページにも、最新の移動の種類がcontextから届く。 */
 const RouteSheet = ({ children, background }) => {
   const [isPresent, safeToRemove] = usePresence();
   const depth = useContext(RouteDepthContext);
@@ -17,44 +13,43 @@ const RouteSheet = ({ children, background }) => {
   const boardRef = useRef(null);
   const paperRef = useRef(null);
   const contentRef = useRef(null);
-  const shadeRef = useRef(null);
-  const frameRef = useRef(null);
   const exitMoveIdRef = useRef(null);
 
   useLayoutEffect(() => {
-    const viewport = getViewport();
-    const isMoving = depth.move !== 'fade';
+    const bands = contentRef.current.querySelectorAll('[data-full-bleed]');
     const apply = (value) => {
+      // 移動の途中でスクロールバーが出て、画面の幅が変わることがある。
+      const viewport = getViewport();
+      // ブラウザの「戻る」では、下へスクロールした所へ帰ることがある。いま見えている範囲を画面とみなす。
+      const top = window.scrollY;
       const pose = getSheetPose(
         { ...depth, viewport, progress: value },
         isPresent ? 'enter' : 'exit',
       );
-      const atRest = isPresent && value >= 1;
       const layer = layerRef.current.style;
       layer.zIndex = String(pose.zIndex);
       layer.visibility = pose.hidden ? 'hidden' : '';
+      layer.top = isPresent ? '' : `${top}px`;
 
       const board = boardRef.current.style;
       board.transform = pose.transform ?? '';
-      board.transformOrigin = pose.origin ?? (pose.transform ? `50% ${viewport.height / 2}px` : '');
+      const middle = (isPresent ? top : 0) + viewport.height / 2;
+      board.transformOrigin = pose.origin ?? (pose.transform ? `50% ${middle}px` : '');
       board.willChange = pose.transform ? 'transform' : '';
+      // 見た目は変えない指定。ぼかした絵を1枚にまとめてから縮めさせる。まとめないと、先に縮んで細い線が消える。
+      board.filter = pose.floating ? 'opacity(1)' : '';
       board.clipPath = pose.clip ?? '';
 
       const content = contentRef.current.style;
       content.opacity = pose.content === undefined ? '' : String(pose.content);
-      // 長いページも、動いている間は画面1つぶんの仕切りに見せる。
-      content.clipPath =
-        isMoving && !atRest && pose.frame ? `inset(0 0 calc(100% - ${viewport.height}px) 0)` : '';
-      paperRef.current.style.height = pose.frame ? `${viewport.height}px` : '';
-      shadeRef.current.style.opacity = String(pose.shade ?? 0);
-
-      const frame = frameRef.current.style;
-      frame.display = pose.frame ? 'block' : 'none';
-      frame.height = `${viewport.height}px`;
-      frame.borderWidth = `${pose.frame ?? 0}px`;
-      // 線は1pxより細く描かれないので、そこからは薄くして消す。
-      frame.opacity = String(Math.min(1, pose.frame ?? 0));
-      frame.boxShadow = pose.edge ? `${pose.edge}px 0 0 #121212` : '';
+      content.filter = pose.softness > 0.05 ? `blur(${pose.softness.toFixed(2)}px)` : '';
+      // 空間に浮かべるときは紙を敷かず、中身だけを見せる。
+      paperRef.current.style.visibility = pose.floating ? 'hidden' : '';
+      const edge = `rgb(0 0 0 / ${(1 - (pose.fade ?? 0)).toFixed(3)})`;
+      for (const band of bands)
+        band.style.maskImage = pose.fade
+          ? `linear-gradient(to right, ${edge}, #000 16%, #000 84%, ${edge})`
+          : '';
     };
     apply(progress.get());
     return progress.on('change', apply);
@@ -117,14 +112,6 @@ const RouteSheet = ({ children, background }) => {
             {children}
           </div>
         </div>
-        <div
-          ref={shadeRef}
-          className="pointer-events-none absolute inset-x-0 top-0 h-screen bg-black opacity-0"
-        />
-        <div
-          ref={frameRef}
-          className="pointer-events-none absolute inset-x-0 top-0 hidden border-solid border-[#121212]"
-        />
       </div>
     </div>
   );

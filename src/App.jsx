@@ -5,7 +5,7 @@ import { Helmet } from 'react-helmet-async';
 import { FONTS, SITE_META, THEME } from './config/site';
 import { NUMUNUMU_TEXT, NumunumuContext } from './NumunumuContext';
 import { RouteDepthContext, useIsMoving } from './RouteDepthContext';
-import BoxStage from './components/BoxStage';
+import MoveStage from './components/MoveStage';
 import Header from './components/Header';
 import HomeArtistBackdrop from './components/HomeArtistBackdrop';
 import HomeUpdateNotice from './components/HomeUpdateNotice';
@@ -16,11 +16,11 @@ import { pageLoaders } from './pageLoaders';
 import { lazyWithReload } from './utils/lazyWithReload';
 import { activatesNumunumuMode, advanceNumunumuInput } from './utils/numunumu';
 import {
-    ROUTE_TRANSITION_LOCK_MS,
     canStartRouteTransition,
+    getRouteLockMs,
     isHomeEntryReady,
 } from './utils/routeTransition';
-import { getMoveSeconds } from './utils/boxMoves';
+import { getMoveSeconds } from './utils/pageMoves';
 import { DEFAULT_DEPTH_SETTINGS, getRouteMove, hasCubeFlight } from './utils/routeDepth';
 import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
 import { CONTENT_TITLES, getPageTitle, isKnownPath, normalizePathname } from './utils/routes';
@@ -123,10 +123,7 @@ function AppContent() {
         navigate(targetPath, { state: { exitScrollY: window.scrollY } });
         routeTransitionTimerRef.current = window.setTimeout(
             finishRouteTransition,
-            Math.max(
-                ROUTE_TRANSITION_LOCK_MS,
-                getMoveSeconds({ ...depthSettings, ...getRouteMove(pathname, targetPath) }) * 1000,
-            ),
+            getRouteLockMs(getMoveSeconds({ ...depthSettings, ...getRouteMove(pathname, targetPath) })),
         );
         return true;
     }, [depthSettings, finishRouteTransition, isCurrentHomeReady, navigate, pathname]);
@@ -201,9 +198,11 @@ function AppContent() {
         progress,
         exitScrollY,
         hole,
+        // 宇宙には紙の色がないので、穴のあいていたLINKSの色から始める。
+        backgrounds: [trail.previous, trail.current].map((path) => getSheetBackground(path) ?? THEME.bgBase),
     }), [depthSettings, shouldReduceMotion, trail, isMoving, progress, exitScrollY, hole]);
 
-    // WORKSから戻るときは、案内も含めて元のHOMEがそのまま滑り込んでくる。
+    // WORKSから戻るときは、案内も含めて元のHOMEがそのまま近づいてくる。
     const isHomeReturning = hasCubeFlight(depthValue) && depthValue.to === 0;
 
     // 去るページは元のスクロール位置のまま残し、来るページだけを先頭から見せる。
@@ -268,7 +267,7 @@ function AppContent() {
                 <Suspense fallback={<LoadingFallback isNumunumuMode={isNumunumuMode} />}>
                     <RouteDepthContext.Provider value={depthValue}>
                         <div className="relative grid min-h-screen w-full">
-                            <BoxStage />
+                            <MoveStage />
                             <AnimatePresence mode="sync">
                                 <RouteSheet key={routeKey} background={getSheetBackground(pathname)}>
                                 <Routes location={location}>

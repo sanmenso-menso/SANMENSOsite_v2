@@ -26,7 +26,7 @@ describe('宇宙の見え方', () => {
     const travels = [0, 0.2, 0.4, 0.6, 0.8, 1].map((progress) => returning(progress).travel);
     expect(travels).toEqual([...travels].sort((a, b) => b - a));
     expect(travels.at(-1)).toBeLessThan(travels[0]);
-    expect(returning(0.3).warp).toBeGreaterThan(1);
+    expect(returning(0.2).warp).toBeGreaterThan(1);
     expect(returning(1).warp).toBeCloseTo(0);
   });
 

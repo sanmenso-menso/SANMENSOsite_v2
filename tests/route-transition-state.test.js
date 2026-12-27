@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { getMoveSeconds } from '../src/utils/boxMoves.js';
+import { getMoveSeconds } from '../src/utils/pageMoves.js';
 import { DEFAULT_DEPTH_SETTINGS, getRouteMove } from '../src/utils/routeDepth.js';
 import {
-  ROUTE_TRANSITION_LOCK_MS,
   canCompleteReturningCubeIntro,
   canStartRouteTransition,
+  getRouteLockMs,
   isHomeEntryReady,
 } from '../src/utils/routeTransition.js';
 
@@ -53,9 +53,17 @@ describe('route transition state', () => {
     ).toBe(true);
   });
 
-  it('keeps the route lock longer than the shared CUBE flight', () => {
-    const seconds = getMoveSeconds({ ...DEFAULT_DEPTH_SETTINGS, ...getRouteMove('/', '/works') });
-    expect(ROUTE_TRANSITION_LOCK_MS).toBeGreaterThan(seconds * 1000);
+  it('keeps the route lock longer than every page move', () => {
+    for (const [from, to] of [
+      ['/', '/works'],
+      ['/links', '/secret'],
+      ['/secret', '/'],
+      [null, '/'],
+    ]) {
+      const seconds = getMoveSeconds({ ...DEFAULT_DEPTH_SETTINGS, ...getRouteMove(from, to) });
+      expect(getRouteLockMs(seconds)).toBeGreaterThan(seconds * 1000);
+    }
+    expect(getRouteLockMs(0)).toBeGreaterThan(1000);
   });
 
   it('waits for both the return animation and opening sequence before enabling HOME', () => {

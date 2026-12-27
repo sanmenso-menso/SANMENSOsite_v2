@@ -18,7 +18,7 @@ const Slider = ({ label, value, unit = '', min = 0, max, onChange }) => (
   </label>
 );
 
-/** 開発サーバーでだけ表示する、箱の移動と宇宙の調整パネル。 */
+/** 開発サーバーでだけ表示する、ページの移動と宇宙の調整パネル。 */
 const DepthTuner = ({ settings, onChange }) => {
   const set = (name) => (value) => onChange({ ...settings, [name]: value });
   const setSpace = (name) => (value) =>
@@ -31,9 +31,13 @@ const DepthTuner = ({ settings, onChange }) => {
     >
       <summary className="cursor-pointer font-bold">見え方の調整（開発用）</summary>
       <p className="mt-2 font-bold">ページの移動</p>
-      <Slider label="奥行き" value={settings.strength} max={5} onChange={set('strength')} />
+      <Slider label="離れ方" value={settings.spread} max={6} onChange={set('spread')} />
+      <Slider label="向きの乱れ" value={settings.turn} max={6} onChange={set('turn')} />
+      <Slider label="高さのばらつき" value={settings.height} max={6} onChange={set('height')} />
+      <Slider label="振り向く前に下がる量" value={settings.retreat} max={4} onChange={set('retreat')} />
+      <Slider label="遠近の弱さ" value={settings.lens} min={0.2} max={5} onChange={set('lens')} />
       <Slider label="時間" unit="秒" value={settings.seconds} min={0.1} max={4} onChange={set('seconds')} />
-      <Slider label="宇宙から遡る長さ" value={settings.rewind} max={12} onChange={set('rewind')} />
+      <Slider label="宇宙から引く長さ" value={settings.rewind} max={12} onChange={set('rewind')} />
       <p className="mt-2 font-bold">宇宙</p>
       <Slider label="点の粗さ" value={settings.space.grain} min={1} max={16} onChange={setSpace('grain')} />
       <Slider label="星" value={settings.space.stars} max={6} onChange={setSpace('stars')} />

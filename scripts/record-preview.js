@@ -75,7 +75,8 @@ const installClock = () => {
     for (const animation of document.getAnimations()) {
       if (animation.playState === 'finished') continue;
       if (!animations.has(animation)) {
-        animations.set(animation, now - Number(animation.currentTime ?? 0));
+        // 見つけるまでに実際の時計で進んだぶんは数えない。重い描画のあとに始まる動きが、早く出てしまう。
+        animations.set(animation, now);
         animation.pause();
       }
       const time = now - animations.get(animation);

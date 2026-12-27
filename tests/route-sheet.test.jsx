@@ -3,11 +3,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motionValue } from 'framer-motion';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import BoxStage from '../src/components/BoxStage.jsx';
 import MagicCube from '../src/components/MagicCube.jsx';
+import MoveStage from '../src/components/MoveStage.jsx';
 import RouteSheet from '../src/components/RouteSheet.jsx';
 import WorkFilterCube from '../src/components/WorkFilterCube.jsx';
 import { RouteDepthContext, useIsMoving } from '../src/RouteDepthContext.js';
+import { DEFAULT_DEPTH_SETTINGS } from '../src/utils/routeDepth.js';
 
 let container;
 let root;
@@ -17,7 +18,7 @@ const Site = ({ depth, page, children }) => {
   const isMoving = useIsMoving(depth.progress, depth.moveId);
   return (
     <RouteDepthContext.Provider value={{ ...depth, isMoving }}>
-      <BoxStage />
+      <MoveStage />
       <AnimatePresence>
         <RouteSheet key={page} background="#fff">
           {children}
@@ -46,7 +47,7 @@ const setProgress = (value) =>
 beforeEach(() => {
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   base = {
-    strength: 1,
+    ...DEFAULT_DEPTH_SETTINGS,
     seconds: 60,
     move: 'fade',
     from: 0,
@@ -54,6 +55,7 @@ beforeEach(() => {
     moveId: 0,
     exitScrollY: 0,
     hole: undefined,
+    backgrounds: ['#f2f5f3', '#ffffff'],
     progress: motionValue(1),
   };
   container = document.createElement('div');
@@ -66,29 +68,65 @@ afterEach(async () => {
   container.remove();
 });
 
-it('去るページは、元のスクロール位置のまま手前の仕切りとして残る', async () => {
+it('去るページは、移動が終わるまで元のスクロール位置のまま残る', async () => {
   await show('works');
-  await show('links', { move: 'deeper', from: 1, to: 4, moveId: 1, exitScrollY: 480 });
+  await show('links', { move: 'dash', from: 1, to: 4, moveId: 1, exitScrollY: 480 });
   expect(getLayer('current').textContent).toBe('links');
   expect(getLayer('exiting').textContent).toBe('works');
   expect(getLayer('exiting').getAttribute('aria-hidden')).toBe('true');
-  expect(Number(getLayer('exiting').style.zIndex)).toBeGreaterThan(
-    Number(getLayer('current').style.zIndex),
-  );
   expect(getLayer('exiting').querySelector('[data-route-content]').style.top).toBe('-480px');
-  expect(container.querySelector('[data-box-interior]')).not.toBeNull();
 });
 
-it('移動が終わると、去ったページと箱が消え、来たページに変形が残らない', async () => {
+it('動いている間は、紙を敷かずに中身だけを、ページの色が混ざる空間に浮かべる', async () => {
   await show('works');
-  await show('links', { move: 'deeper', from: 1, to: 4, moveId: 1 });
+  await show('links', { move: 'dash', from: 1, to: 4, moveId: 1 });
   await setProgress(0.4);
-  expect(getLayer('current').firstChild.style.transform).toMatch(/scale/);
+  const world = container.querySelector('[data-move-world]');
+  expect(world.style.backgroundColor).toBe('rgb(242, 245, 243)');
+  expect(Number(world.firstChild.style.opacity)).toBeCloseTo(0.4, 1);
+  for (const name of ['current', 'exiting'])
+    expect(getLayer(name).firstChild.firstChild.style.visibility).toBe('hidden');
+  await setProgress(1);
+  expect(getLayer('current').firstChild.firstChild.style.visibility).toBe('');
+});
+
+it('下へスクロールした所へ戻るときは、いま見えている範囲の真ん中を基準に動かす', async () => {
+  await show('contact');
+  window.scrollY = 300;
+  try {
+    await show('links', { move: 'dash', from: 3, to: 4, moveId: 1 });
+    await setProgress(0.4);
+    const middle = window.innerHeight / 2;
+    expect(getLayer('current').firstChild.style.transformOrigin).toBe(`50% ${300 + middle}px`);
+    expect(getLayer('exiting').style.top).toBe('300px');
+    expect(getLayer('exiting').firstChild.style.transformOrigin).toBe(`50% ${middle}px`);
+  } finally {
+    window.scrollY = 0;
+  }
+});
+
+it('ページの間の移動と、宇宙へ出る移動では、穴の縁を描かない', async () => {
+  const getRim = () => container.querySelector('[data-hole-rim]');
+  await show('links');
+  await show('home', { move: 'dash', from: 4, to: 0, moveId: 1 });
+  expect(getRim()).toBeNull();
+  await setProgress(1);
+  await show('secret', { move: 'through', from: 4, to: 5, moveId: 2 });
+  expect(getRim()).toBeNull();
+});
+
+it('移動が終わると、去ったページと空間が消え、来たページに変形が残らない', async () => {
+  await show('works');
+  await show('links', { move: 'dash', from: 1, to: 4, moveId: 1 });
+  await setProgress(0.4);
+  expect(getLayer('current').firstChild.style.transform).toMatch(/matrix3d/);
   await setProgress(1);
   expect(getLayer('exiting')).toBeNull();
-  expect(container.querySelector('[data-box-interior]')).toBeNull();
-  const { transform, willChange, clipPath } = getLayer('current').firstChild.style;
-  expect([transform, willChange, clipPath]).toEqual(['', '', '']);
+  expect(container.querySelector('[data-move-world]')).toBeNull();
+  const board = getLayer('current').firstChild;
+  const { transform, willChange, clipPath, filter } = board.style;
+  expect([transform, willChange, clipPath, filter]).toEqual(['', '', '', '']);
+  expect(board.lastChild.style.filter).toBe('');
 });
 
 it('HOMEとWORKSの間では、1つのCubeだけがページの外を飛ぶ', async () => {
@@ -110,7 +148,7 @@ it('HOMEとWORKSの間では、1つのCubeだけがページの外を飛ぶ', as
   expect(getVisibility('works')).toBe('');
   expect(getFlight()).toBeNull();
 
-  await show('home', { move: 'shallower', from: 1, to: 0, moveId: 1 }, home);
+  await show('home', { move: 'dash', from: 1, to: 0, moveId: 1 }, home);
   await setProgress(0.5);
   expect([getVisibility('works'), getVisibility('home')]).toEqual(['hidden', 'hidden']);
   expect(getFlight().getAttribute('aria-hidden')).toBe('true');
@@ -122,7 +160,7 @@ it('HOMEとWORKSの間では、1つのCubeだけがページの外を飛ぶ', as
   expect(getFlight()).toBeNull();
   expect(onIntroComplete).toHaveBeenCalledWith('home');
 
-  await show('works', { move: 'deeper', from: 0, to: 1, moveId: 2 }, works);
+  await show('works', { move: 'dash', from: 0, to: 1, moveId: 2 }, works);
   await setProgress(0.5);
   expect([getVisibility('works'), getVisibility('home')]).toEqual(['hidden', 'hidden']);
   await setProgress(1);
@@ -132,15 +170,15 @@ it('HOMEとWORKSの間では、1つのCubeだけがページの外を飛ぶ', as
 
 it('ほかのページとの間では、Cubeは飛ばずページと一緒に動く', async () => {
   await show('works', {}, <WorkFilterCube category="all" />);
-  await show('links', { move: 'deeper', from: 1, to: 4, moveId: 1 });
+  await show('links', { move: 'dash', from: 1, to: 4, moveId: 1 });
   expect(container.querySelector('[data-shared-cube="works"]').style.visibility).toBe('');
   expect(document.querySelector('[data-cube-flight]')).toBeNull();
 });
 
-it('動きのない切り替えでは、箱を見せず、ページも変形しない', async () => {
+it('動きのない切り替えでは、空間を敷かず、ページも変形しない', async () => {
   await show('works');
   await show('links', { moveId: 1 });
-  expect(container.querySelector('svg')).toBeNull();
+  expect(container.querySelector('[data-move-world]')).toBeNull();
   for (const layer of container.querySelectorAll('[data-route-layer]'))
     expect(layer.firstChild.style.transform).toBe('');
 });

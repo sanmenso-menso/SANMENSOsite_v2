@@ -1,5 +1,6 @@
 import { THEME } from '../config/site';
-import { getRewindZoom, lerp, span, stage } from './boxMoves';
+import { lerp, span, stage } from './easing';
+import { getRewindZoom } from './scatter';
 
 /*
  * 宇宙の中で、見る人がどこにいるか。centerは奥行きが集まる画面上の点、travelは進んだ距離。

@@ -3,7 +3,7 @@ import { motionValue } from 'framer-motion';
 import { DEFAULT_DEPTH_SETTINGS } from './utils/routeDepth';
 import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
 
-/** progressは移動の進み具合。来るページが0から1へ進め、両方のページと箱がそれを見て動く。 */
+/** progressは移動の進み具合。来るページが0から1へ進め、両方のページと、その後ろの空間がそれを見て動く。 */
 export const RouteDepthContext = createContext({
   ...DEFAULT_DEPTH_SETTINGS,
   move: 'fade',
@@ -13,6 +13,7 @@ export const RouteDepthContext = createContext({
   isMoving: false,
   exitScrollY: 0,
   hole: undefined,
+  backgrounds: [],
   progress: motionValue(1),
   space: DEFAULT_SPACE_SETTINGS,
 });

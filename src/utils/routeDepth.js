@@ -1,10 +1,7 @@
 import { getFracture, HOLE_OPENING } from './wallFracture';
 
-/*
- * サイト全体を1つの箱として扱う。HOMEが箱の正面で、ページは奥へ並ぶ仕切りになる。
- * いちばん奥がLINKSの壁で、その穴を抜けた先(/secret)は、箱が浮かぶ宇宙になる。
- */
-const PAGE_DEPTHS = {
+/** ページの番号。空間の中の置き場所(scatter.js の SPOTS)と対応する。LINKSの壁の穴を抜けた先が、宇宙(/secret)になる。 */
+const PAGE_NUMBERS = {
   '/': 0,
   '/works': 1,
   '/contents': 2,
@@ -14,30 +11,46 @@ const PAGE_DEPTHS = {
   '/secret': 5,
 };
 
-/** rewindは、宇宙からHOMEまで引いていく廊下の長さ。 */
-export const DEFAULT_DEPTH_SETTINGS = { strength: 1, seconds: 0.6, rewind: 1 };
+/**
+ * 移動の初期値。開発用の調整パネルで変えられる。
+ * spreadはページの離れ方、turnは向きの乱れ、heightは高さのばらつき、retreatは振り向く前に下がる量、
+ * lensは遠近の弱さ、rewindは宇宙から引いていく長さ。
+ */
+export const DEFAULT_DEPTH_SETTINGS = {
+  seconds: 0.6,
+  spread: 1,
+  turn: 1,
+  height: 0,
+  retreat: 0.4,
+  lens: 1,
+  rewind: 1,
+};
 
 const STILL = { move: 'fade', from: 0, to: 0 };
 
-/** 移動の種類と、箱の中での位置を返す。 */
+/** 移動の種類と、去るページと来るページの番号を返す。 */
 export const getRouteMove = (fromPath, toPath) => {
-  const from = PAGE_DEPTHS[fromPath];
-  const to = PAGE_DEPTHS[toPath];
+  const from = PAGE_NUMBERS[fromPath];
+  const to = PAGE_NUMBERS[toPath];
   if (from === undefined || to === undefined || from === to) return STILL;
   if (toPath === '/secret') return { move: 'through', from, to };
   if (fromPath === '/secret') return { move: 'return', from, to };
-  return { move: to > from ? 'deeper' : 'shallower', from, to };
+  return { move: 'dash', from, to };
 };
 
-/** HOMEとWORKSの間は、同じCubeが箱の中を飛んで、次のページへ移る。 */
+/** HOMEとWORKSの間は、同じCubeが飛んで、次のページへ移る。 */
 export const hasCubeFlight = ({ from, to }) => from + to === 1;
 
-const toPolygon = (points, unit) =>
+export const toPolygon = (points, unit) =>
   `polygon(${points.map(([x, y]) => `${x.toFixed(2)}${unit} ${y.toFixed(2)}${unit}`).join(', ')})`;
 
 /** 壁を1とした割合の点を、壁の中心からscale倍する。 */
 const scaleOutline = (size, scale) =>
   getFracture(size).outline.map(([x, y]) => [0.5 + (x - 0.5) * scale, 0.5 + (y - 0.5) * scale]);
+
+/** 穴の向こう側が見える範囲。壁の中心を0、壁の大きさを1とした点。 */
+export const getOpening = (size) =>
+  scaleOutline(size, HOLE_OPENING).map(([x, y]) => [x - 0.5, y - 0.5]);
 
 /** 壁の中での、穴の形。 */
 export const getWallHoleShape = (size) =>
@@ -65,10 +78,7 @@ const distanceToSegment = ([ax, ay], [bx, by]) => {
 
 /** 穴が画面全体を覆うまでの倍率。 */
 export const getHoleCoverScale = ({ x, y, width, height }, viewport) => {
-  const corners = scaleOutline({ width, height }, HOLE_OPENING).map(([px, py]) => [
-    (px - 0.5) * width,
-    (py - 0.5) * height,
-  ]);
+  const corners = getOpening({ width, height }).map(([px, py]) => [px * width, py * height]);
   const inner = Math.min(
     ...corners.map((point, index) => distanceToSegment(point, corners[(index + 1) % corners.length])),
   );

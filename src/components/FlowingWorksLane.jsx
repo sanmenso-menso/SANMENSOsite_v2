@@ -412,6 +412,7 @@ const FlowingWorksLane = ({
 
   return (
     <section
+      data-full-bleed
       className={`works-waterway${isShootingMode ? ' works-waterway--shooting' : ''}`}
       aria-label={isShootingMode ? '射的の景品として並ぶ作品一覧' : '作品が流れる一覧'}
       data-booth-label={isNumunumuMode ? NUMUNUMU_TEXT : 'ポートフォリオ射的'}
