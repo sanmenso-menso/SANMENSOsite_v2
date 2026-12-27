@@ -41,6 +41,7 @@
 | `internet-nanochiffon-explorer-2026.webp` | [Internet nanochiffon Explorer 2026 告知](https://x.com/clubnanochiffon/status/2121543665076281592)。三面相の参加: DJ。 |
 | `internet-wo-kakenukero.webp`             | [インターネットを駆け抜けろ！またはネオ・ネット渋谷系](https://youtu.be/KXX2ws_WPEo) の公開サムネイル。                 |
 | `ongaku-ni-oiteikareru.webp`              | [音楽に置いて行かれる](https://youtu.be/lDQGQn1u7tI) の公開サムネイル。イラスト: 彼岸雨                                 |
+| `drum-and-bass-compilation.webp`          | [ドラムアンドベース](https://weareindrumnbass.bandcamp.com/album/-) の作品ページの公開ジャケット画像。デザイン: はざめ  |
 
 今後のYouTube補完画像は、ファイル名 `youtube-{動画ID}.webp` とJSONの作品URLで出典を追跡できます。取得先は `https://i.ytimg.com/vi/{動画ID}/maxresdefault.jpg`、未提供時は `hqdefault.jpg` です。
 

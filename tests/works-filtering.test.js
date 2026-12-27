@@ -23,8 +23,8 @@ describe('work filtering', () => {
     ['original', 'music', 33],
     ['original', 'live', 2],
     ['original', 'visual', 7],
-    ['client', 'all', 41],
-    ['client', 'music', 18],
+    ['client', 'all', 42],
+    ['client', 'music', 19],
     ['client', 'live', 23],
     ['client', 'visual', 1],
   ])('filters %s / %s and keeps newest work first', (workKind, category, expected) => {
@@ -44,6 +44,7 @@ describe('work filtering', () => {
     expect(ids.slice(0, 6)).toEqual([70, 69, 68, 67, 66, 65]);
     expect(ids.slice(ids.indexOf(42), ids.indexOf(41) + 1)).toEqual([42, 74, 73, 72, 41]);
     expect(ids.slice(ids.indexOf(10), ids.indexOf(9) + 1)).toEqual([10, 71, 9]);
+    expect(ids.slice(ids.indexOf(59), ids.indexOf(58) + 1)).toEqual([59, 79, 58]);
   });
 
   it('uses safe defaults for unsupported filters without mutating source data', () => {
@@ -68,7 +69,7 @@ describe('work filtering', () => {
 
   it('keeps the confirmed individual and compilation classifications', () => {
     const originalIds = [7, 12, 13, 47, 63, 66, 67, 69];
-    const clientIds = [15, 16, 20, 23, 25, 29, 39, 49, 53, 55, 61, 62, 64, 65, 70, 78];
+    const clientIds = [15, 16, 20, 23, 25, 29, 39, 49, 53, 55, 61, 62, 64, 65, 70, 78, 79];
 
     for (const id of originalIds) {
       expect(WORKS_DATA.find((work) => work.id === id)?.workKind).toBe('original');
@@ -83,9 +84,9 @@ describe('work filtering', () => {
       workKind: 'client',
     });
 
-    expect(works).toHaveLength(41);
+    expect(works).toHaveLength(42);
     expect(works.every((work) => work.workKind === 'client')).toBe(true);
-    expect(works.filter((work) => workMatchesCategory(work, 'music'))).toHaveLength(18);
+    expect(works.filter((work) => workMatchesCategory(work, 'music'))).toHaveLength(19);
     expect(works).toEqual(works.toSorted(compareNewestFirst));
   });
 
