@@ -88,6 +88,7 @@ export const WORK_KIND_BY_ID = Object.freeze({
     76: 'client',
     77: 'client',
     78: 'client',
+    79: 'client',
 });
 
 export const WORK_ATTRIBUTES_BY_ID = Object.freeze({
@@ -114,12 +115,12 @@ export const WORK_ATTRIBUTES_BY_ID = Object.freeze({
     53: Object.freeze(['collaboration']),
     55: Object.freeze(['collaboration']),
     60: Object.freeze(['collaboration']),
-    63: Object.freeze(['collaboration']),
     64: Object.freeze(['collaboration']),
     65: Object.freeze(['collaboration']),
     66: Object.freeze(['collaboration']),
     67: Object.freeze(['collaboration']),
     73: Object.freeze(['collaboration']),
+    79: Object.freeze(['collaboration']),
 });
 
 const EMPTY_WORK_ATTRIBUTES = Object.freeze([]);
@@ -1176,6 +1177,26 @@ const WORKS_DATA_BASE = [
         color: "#FF6B6B",
         url: "https://store.steampowered.com/app/3031720/_/?l=japanese",
         image: "/images/portfolio/kamikaze-empire.webp",
+    },
+    {
+        id: 79,
+        order: 58.5,
+        title: "ドラムアンドベース",
+        type: "music",
+        year: "2026",
+        role: "Composition",
+        desc: "コンピレーションアルバムに参加しました",
+        detailText: "ドラムンベース×合成音声のコンピレーションアルバム『ドラムアンドベース』に参加しました。\n\n「サブリメる」という楽曲で参加しています。",
+        credits: [
+            "Composition:Aa,adomiori,appy,d.j.ァネイロ,ETE,factal,Gyr0,Swashi2,Stellar,MIDy,monof,Mused,muyu,nogi,OLDUCT,あなざ～せかい.,いおぎりょう,いのうつはSA,てらいと,はざめ,風祭瑛紀,橘しとら,三面相,漣音,駄菓子O型,南ノ南,安見すや,夜丹れにや,.+",
+            "Organizer:おおつく,風祭瑛紀",
+            "Design:はざめ",
+            "Mastering:ブブゼラ",
+            "XFD:melonade",
+        ],
+        color: "#FF6B6B",
+        url: "https://youtu.be/SDXMeuvbnSE",
+        image: "/images/drum-and-bass-compilation.webp",
     },
 ];
 

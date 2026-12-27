@@ -597,9 +597,21 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {} }) => {
                     <h3 className="mb-3 border-b border-black/20 pb-2 font-sans font-bold">
                       {isNumunumuMode ? numuText : 'CREDITS'}
                     </h3>
-                    <ul className="space-y-1 font-mono text-sm">
+                    <ul className="space-y-1 font-mono text-sm [overflow-wrap:anywhere]">
                       {selectedWork.credits.map((credit) => (
-                        <li key={credit}>- {credit}</li>
+                        <li key={credit}>
+                          -{' '}
+                          {credit.split(',').map((name, index) => (
+                            <React.Fragment key={index}>
+                              {index > 0 && (
+                                <>
+                                  ,<wbr />
+                                </>
+                              )}
+                              {name}
+                            </React.Fragment>
+                          ))}
+                        </li>
                       ))}
                     </ul>
                   </div>
