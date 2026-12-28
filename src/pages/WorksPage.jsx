@@ -299,21 +299,25 @@ const WorksPage = ({ filter = 'all', onFilterChange = () => {} }) => {
 
   return (
     <div
-      className={`works-page min-h-screen bg-white px-4 py-8 md:px-6${
+      className={`works-page min-h-screen bg-white px-4 pb-8 md:px-6${
         isShootingMode ? ' works-page--shooting' : ''
       }`}
     >
       <div className="mx-auto max-w-7xl">
-        <header className="works-header mb-8 border-b-4 border-double border-black pb-6 md:mb-12">
+        <header
+          className={`works-header${
+            activeViewMode === 'index' ? ' mb-8 border-b-4 border-double border-black' : ''
+          }`}
+        >
           <div className="works-heading">
-            <div>
+            <div className="works-heading__title">
               <h1
-                className="font-sans text-5xl font-black leading-none tracking-tighter text-[#FFD700] drop-shadow-[4px_4px_0px_rgba(0,0,0,0.3)] sm:text-6xl md:text-8xl"
+                className="font-sans text-5xl font-black leading-none tracking-tighter text-[#FFD700] drop-shadow-[4px_4px_0px_rgba(0,0,0,0.3)] sm:text-6xl md:text-[5rem]"
                 style={{ WebkitTextStroke: '2px black' }}
               >
                 {isNumunumuMode ? numuText : 'WORKS'}
               </h1>
-              <p className="mt-2 font-mono text-base font-bold tracking-wide text-black md:text-lg">
+              <p className="font-mono text-sm font-bold tracking-wide text-black sm:text-base md:text-lg">
                 <span className="bg-black px-2 py-1 text-[#FFD700]">
                   {isNumunumuMode ? numuText : "SANMENso's ARCHIVE"}
                 </span>

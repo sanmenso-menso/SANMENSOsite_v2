@@ -328,7 +328,7 @@ function AppContent() {
                 )}
 
                 <div className="absolute bottom-2 right-4 text-[13px] text-gray-500 font-sans pointer-events-none z-0">
-                    Copyright © 2026 {isNumunumuMode ? NUMUNUMU_TEXT : 'SANMENso'}
+                    Copyright © {new Date().getFullYear()} {isNumunumuMode ? NUMUNUMU_TEXT : 'SANMENso'}
                 </div>
             </div>
         </NumunumuContext.Provider>

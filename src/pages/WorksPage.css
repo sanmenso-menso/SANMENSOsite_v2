@@ -3,17 +3,30 @@
   overflow-x: clip;
 }
 
+/* 開いた最初の画面に作品が見えるよう、見出しと絞り込みは低く収める。 */
+.works-header {
+  position: relative;
+  padding-bottom: 1rem;
+}
+
 .works-heading {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
+  grid-template-columns: minmax(0, 1fr) 10rem;
   align-items: center;
-  gap: 2rem;
+  gap: 1rem;
+}
+
+.works-heading__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.75rem;
 }
 
 .work-filter-cube-stage {
-  --work-cube-size: 9.5rem;
+  --work-cube-size: 6rem;
   display: grid;
-  min-height: 13rem;
+  min-height: 8rem;
   place-items: center;
 }
 
@@ -32,7 +45,7 @@
   border: 3px solid #111;
   backface-visibility: hidden;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 1.05rem;
+  font-size: 0.65rem;
   font-weight: 900;
   letter-spacing: 0.08em;
   text-align: center;
@@ -90,7 +103,7 @@
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.65rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
 }
 
 .works-control-group {
@@ -262,6 +275,7 @@
 }
 
 .works-waterway--shooting .works-flow-viewport {
+  height: clamp(42rem, 56vw, 45rem);
   overflow-x: hidden;
   cursor: default;
 }
@@ -296,7 +310,7 @@
 }
 
 .works-flow-viewport {
-  height: clamp(42rem, 56vw, 45rem);
+  height: 34rem;
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior-inline: contain;
@@ -341,7 +355,9 @@
   flex: none;
   place-items: center;
   margin-inline-end: var(--flow-gap-after);
-  transform: translateY(var(--flow-y)) rotate(var(--flow-rotate));
+  /* 作品の上下のずれを、レーンの高さに収まる幅へ縮める。 */
+  --flow-shift: calc(var(--flow-y) * 0.42 - 0.75rem);
+  transform: translateY(var(--flow-shift)) rotate(var(--flow-rotate));
   transform-origin: center;
   transition: transform 220ms ease;
   --shooting-base-rotate: var(--flow-rotate);
@@ -359,6 +375,7 @@
 }
 
 .works-flow-item--shooting-prize {
+  --flow-shift: 0px;
   z-index: 4;
   transform: translateX(var(--shooting-offset-x, 0)) translateY(0) rotate(0)
     scale(var(--shooting-scale, 1));
@@ -866,7 +883,7 @@
 
 .works-flow-item:focus-within {
   z-index: 20;
-  transform: translateY(var(--flow-y)) rotate(0deg);
+  transform: translateY(var(--flow-shift)) rotate(0deg);
 }
 
 .works-flow-set .work-card {
@@ -958,15 +975,20 @@
   font-weight: 900;
 }
 
-@media (max-width: 900px) {
+/* 絞り込みが1行に収まる幅では、Cubeを見出しと絞り込みの2段にまたがって置く。 */
+@media (min-width: 1181px) {
   .works-heading {
-    grid-template-columns: minmax(0, 1fr) 12rem;
-    gap: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    padding-right: 13rem;
   }
 
   .work-filter-cube-stage {
     --work-cube-size: 7.5rem;
-    min-height: 11rem;
+    position: absolute;
+    top: 0;
+    right: 1.5rem;
+    bottom: 1rem;
+    min-height: 0;
   }
 
   .work-filter-cube__face {
@@ -974,41 +996,59 @@
   }
 }
 
-@media (min-width: 581px) and (max-width: 900px) {
-  .works-flow-item {
-    transform: translateY(clamp(-70px, var(--flow-y), 70px)) rotate(var(--flow-rotate));
-  }
-
-  .works-flow-item:focus-within {
-    transform: translateY(clamp(-70px, var(--flow-y), 70px)) rotate(0deg);
-  }
-
-  .works-waterway--shooting .works-flow-item--shooting-prize {
-    transform: translateX(var(--shooting-offset-x, 0)) translateY(0) rotate(0)
-      scale(var(--shooting-scale, 1));
-  }
-}
-
 @media (max-width: 580px) {
   .works-header {
-    margin-bottom: 1rem;
-    padding-bottom: 1rem;
+    padding-bottom: 0.75rem;
   }
 
   .works-heading {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr) 6.5rem;
+    gap: 0.5rem;
   }
 
   .work-filter-cube-stage {
-    --work-cube-size: 6.5rem;
-    min-height: 8.25rem;
+    --work-cube-size: 4.5rem;
+    min-height: 6.5rem;
+  }
+
+  .work-filter-cube__face {
+    border-width: 2px;
+    font-size: 0.5rem;
+  }
+
+  /* 絞り込みは折り返さず、横に送れる1行にする。右端で切れたボタンが続きの目印になる。 */
+  .works-control-panel {
+    flex-wrap: nowrap;
+    margin-inline: -1rem;
+    padding: 0.25rem 1rem;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  .works-control-panel::-webkit-scrollbar {
+    display: none;
+  }
+
+  .works-control-group {
+    flex: none;
+    max-width: none;
+  }
+
+  .works-control-row {
+    flex-wrap: nowrap;
   }
 
   .works-control-button {
-    flex: 0 1 auto;
+    flex: none;
+    white-space: nowrap;
   }
 
   .works-flow-viewport {
+    height: 30rem;
+  }
+
+  .works-waterway--shooting .works-flow-viewport {
     height: 33rem;
   }
 
