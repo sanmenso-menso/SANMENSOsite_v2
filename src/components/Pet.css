@@ -84,17 +84,30 @@
 
 .pet__voice {
   position: absolute;
-  bottom: calc(100% + 4px + var(--pet-rest-height) - var(--pet-rest-drop));
+  bottom: calc(100% + 6px + var(--pet-rest-height) - var(--pet-rest-drop));
   left: 50%;
-  border: 3px solid #111;
-  background: #ffd700;
-  padding: 3px 9px;
-  box-shadow: 3px 3px 0 #111;
+  border: 3px solid #333;
+  /* 手描きの線に合わせ、丸みを少しいびつにする。 */
+  border-radius: 48% 52% 50% 50% / 58% 52% 48% 42%;
+  background: #fff;
+  color: #333;
+  padding: 9px 18px 10px;
   white-space: nowrap;
   font-weight: 900;
   font-size: 14px;
   line-height: 1.4;
   transform: translateX(-50%) rotate(-2deg);
+}
+
+/* 吹き出しのしっぽ。上の端で枠線を消し、頭に向ける。 */
+.pet__voice::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 17'%3E%3Cpath d='M2 2C5 6 6 10 5 15C11 13 16 8 18 2' fill='%23fff' stroke='%23333' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 0H16V3H4Z' fill='%23fff'/%3E%3C/svg%3E");
 }
 
 /* ペットの右上。セリフの下に収める。 */
@@ -142,5 +155,10 @@
 
   .pet {
     --pet-rest-height: 40px;
+  }
+
+  /* 幅320pxでも画面からはみ出さない幅にする。 */
+  .pet__voice {
+    padding-inline: 13px;
   }
 }
