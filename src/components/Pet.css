@@ -9,6 +9,18 @@
   pointer-events: none;
 }
 
+/* 奥へ潜り込んだときの体。床より下を切り、床から出入りするように見せる。 */
+.pet-diver {
+  --pet-width: 104px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+  transform-origin: 50% 100%;
+  clip-path: inset(-100% -100% 0 -100%);
+}
+
 .pet {
   --pet-width: 104px;
   position: absolute;
@@ -33,7 +45,7 @@
   outline-offset: -4px;
 }
 
-.pet__touch svg {
+.pet__figure {
   display: block;
   width: 100%;
   overflow: visible;
@@ -42,6 +54,9 @@
 /* 四角い余白では押せないようにし、後ろにあるものの操作を邪魔しない。 */
 .pet__outline {
   fill: #fff;
+}
+
+.pet__touch .pet__outline {
   pointer-events: auto;
 }
 
@@ -109,7 +124,8 @@
 }
 
 @media (max-width: 767px) {
-  .pet {
+  .pet,
+  .pet-diver {
     --pet-width: 76px;
   }
 

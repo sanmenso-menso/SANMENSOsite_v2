@@ -25,6 +25,27 @@ const getTextRects = (node, box) => {
   }));
 };
 
+const COVERING_TAGS = ['IMG', 'CANVAS', 'VIDEO'];
+const TRANSPARENT = /^(transparent|rgba\(.*, 0\))$/;
+
+/** ページの裏側を通るものが、areaで文字にも箱にも隠れずに見えるか。 */
+export const isPageOpen = (root, area) => {
+  if (!root || findPetObstacles(root, area).length > 0) return false;
+  const middle = (area.left + area.right) / 2;
+  return [area.top, (area.top + area.bottom) / 2, area.bottom].every((y) =>
+    [area.left, middle, area.right].every((x) =>
+      document
+        .elementsFromPoint(x, y)
+        .every(
+          (element) =>
+            !root.contains(element) ||
+            (!COVERING_TAGS.includes(element.tagName) &&
+              TRANSPARENT.test(window.getComputedStyle(element).backgroundColor)),
+        ),
+    ),
+  );
+};
+
 /**
  * area（画面上の範囲）に重なる文字と操作部品の矩形を集める。
  * areaの外にある要素は中を調べないので、作品が多いページでも調べる数は増えない。

@@ -1,3 +1,5 @@
+import { DIVE_SECONDS } from './petDive.js';
+
 /**
  * ぬむぬむとんかつの行動。DOMには触れず、経過時間とまわりの様子だけから次の状態を返す。
  *
@@ -14,6 +16,9 @@ const POP_DELAY = 0.45;
 const MOVE_AWAY_DELAY = 0.9;
 const SLEEP_EVERY = 3;
 const STROLL_CHANCE = 0.35;
+/** 奥への寄り道は、何度か休んでから、ときどき。 */
+const DIVE_CHANCE = 0.3;
+const RESTS_BEFORE_DIVE = 2;
 const HOLD_SECONDS = 4.5;
 const HOPS_PER_SECOND = 2.5;
 const RUN_HOPS_PER_SECOND = 4;
@@ -60,6 +65,8 @@ export const createPetState = (x = 0) => ({
   jumpTime: JUMP_SECONDS,
   headroom: 0,
   holdTime: 0,
+  diveRoute: null,
+  restsSinceDive: 0,
 });
 
 const startMode = (state, mode, modeLength = Infinity) => ({
@@ -83,6 +90,13 @@ const startWalk = (state, obstacles, stage, random, canStroll = false) => {
   };
 };
 
+const startDive = (state, diveRoute) => ({
+  ...startMode(state, 'dive', DIVE_SECONDS),
+  diveRoute,
+  restsSinceDive: 0,
+  blockedTime: 0,
+});
+
 /** さわられたら跳び、話し終えるまでその場にいる。動くと「おやすみ」を押せなくなる。 */
 export const startJump = (state) => ({
   ...startMode(state, 'sit', HOLD_SECONDS),
@@ -95,11 +109,14 @@ export const startJump = (state) => ({
  * isResting: 「おやすみ」中。その場で顔の上半分だけ出して動かない。
  * isRunning: ページの移動中。まわりのページも動いているので、避けずにその場で走る。
  * isStill: 動きを減らす設定。歩かず、出入りも一瞬で済ませる。
+ * canDive: 奥を歩ける、いまのページの裏側がある。
+ * chooseRoute: 奥の行き先を選ぶ。見える場所がなければnullを返す。
  * isFocused: キーボードで選ばれている。隠れたままだと操作できないので全身を出す。
  */
 export const stepPet = (previous, dt, options) => {
   const { stage, obstacles, random = Math.random } = options;
   const { isResting = false, isRunning = false, isStill = false, isFocused = false } = options;
+  const { canDive = false, chooseRoute = () => null } = options;
   let state = {
     ...previous,
     modeTime: previous.modeTime + dt,
@@ -113,6 +130,10 @@ export const stepPet = (previous, dt, options) => {
     if (state.mode !== 'rest') state = startMode(state, 'rest');
   } else if (state.mode === 'rest') {
     state = startMode(state, 'sit', 2);
+  } else if (state.mode === 'dive') {
+    // ページの移動や操作が始まったら、寄り道をやめてすぐ戻る。
+    if (isRunning || isFocused || isStill || !canDive || state.modeTime >= DIVE_SECONDS)
+      state = startMode(state, 'sit', 2);
   } else if (!isRunning && !isFocused && state.holdTime === 0) {
     const isBlocked = state.mode !== 'walk' && openRise < stage.petHeight;
     state.blockedTime = isBlocked ? state.blockedTime + dt : 0;
@@ -131,17 +152,26 @@ export const stepPet = (previous, dt, options) => {
       state.x += Math.sign(distance) * move;
       if (Math.abs(distance) - move < 0.5) {
         const rests = state.rests + 1;
+        state.restsSinceDive += 1;
         state =
           rests % SLEEP_EVERY === 0
             ? startMode({ ...state, rests }, 'sleep', 7)
             : startMode({ ...state, rests }, 'sit', 2 + random() * 2.5);
       }
     } else if (state.modeTime > state.modeLength) {
-      state = startWalk(state, obstacles, stage, random, true);
+      const wantsDive =
+        canDive && state.restsSinceDive >= RESTS_BEFORE_DIVE && random() < DIVE_CHANCE;
+      const route = wantsDive ? chooseRoute() : null;
+      state = route
+        ? startDive(state, route)
+        : startWalk(state, obstacles, stage, random, true);
     }
   }
 
-  const limit = isResting && !isFocused ? stage.petHeight * stage.peekRatio : stage.petHeight;
+  const isDiving = state.mode === 'dive';
+  let limit = stage.petHeight;
+  if (isDiving) limit = 0;
+  else if (isResting && !isFocused) limit *= stage.peekRatio;
   const isFree = isRunning || isFocused || state.jumpTime < JUMP_SECONDS;
   // 進む先も見て、文字に届く前に潜り始める。
   const ahead = state.mode === 'walk' ? state.facing * 14 : 0;
@@ -170,7 +200,22 @@ export const stepPet = (previous, dt, options) => {
   return state;
 };
 
-/** 状態を、絵の伸び縮みと傾きに変える。足がないので、着地でつぶれ、跳ねると伸びて進む。liftは体の高さに対する割合。 */
+/** 足がないので、着地でつぶれ、跳ねると伸びて進む。liftは体の高さに対する割合。 */
+export const getHopPose = (seconds, facing, { pace = HOPS_PER_SECOND, headroom = HEADROOM } = {}) => {
+  const hop = Math.abs(Math.sin(seconds * Math.PI * pace));
+  const stretch = (hop - 0.45) * 0.24;
+  return {
+    scaleX: 1 - stretch * 0.8,
+    scaleY: 1 + stretch,
+    spin: hop * 6 * facing,
+    // 頭の上に文字があるときは、当たらない高さまでにする。
+    lift: Math.min(hop * HOP_HEIGHT, headroom),
+    wag: Math.sin(seconds * 9),
+    isAsleep: false,
+  };
+};
+
+/** 状態を、絵の伸び縮みと傾きに変える。 */
 export const getPetPose = (state, seconds, { isRunning = false, isStill = false } = {}) => {
   if (isStill)
     return { scaleX: 1, scaleY: 1, spin: 0, lift: 0, wag: 0, isAsleep: state.mode === 'rest' };
@@ -188,18 +233,10 @@ export const getPetPose = (state, seconds, { isRunning = false, isStill = false 
     };
   }
   if (isRunning || state.mode === 'walk') {
-    const pace = isRunning ? RUN_HOPS_PER_SECOND : HOPS_PER_SECOND;
-    const hop = Math.abs(Math.sin(seconds * Math.PI * pace));
-    const stretch = (hop - 0.45) * 0.24;
-    return {
-      scaleX: 1 - stretch * 0.8,
-      scaleY: 1 + stretch,
-      spin: hop * 6 * state.facing,
-      // 頭の上に文字があるときは、当たらない高さまでにする。
-      lift: Math.min(hop * HOP_HEIGHT, state.headroom),
-      wag: Math.sin(seconds * 9),
-      isAsleep: false,
-    };
+    return getHopPose(seconds, state.facing, {
+      pace: isRunning ? RUN_HOPS_PER_SECOND : HOPS_PER_SECOND,
+      headroom: state.headroom,
+    });
   }
   const isAsleep = state.mode === 'sleep' || state.mode === 'rest';
   // 「おやすみ」中は、動きを止めたい人のために完全に止める。

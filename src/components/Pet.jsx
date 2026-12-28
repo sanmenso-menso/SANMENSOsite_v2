@@ -1,18 +1,19 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { PET_DRAWING } from '../data/petDrawing';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 import { createAnimationLoop } from '../utils/animation-loop';
-import { HEADROOM, createPetState, getPetPose, startJump, stepPet } from '../utils/petBrain';
-import { redrawLine } from '../utils/petLines';
-import { findPetObstacles } from '../utils/petObstacles';
+import { HEADROOM, createPetState, getHopPose, getPetPose, startJump, stepPet } from '../utils/petBrain';
+import { chooseDiveRoute, getDivePlace } from '../utils/petDive';
+import { createPetFigure } from '../utils/petFigure';
+import { findPetObstacles, isPageOpen } from '../utils/petObstacles';
+import PetFigure from './PetFigure';
 import './Pet.css';
 
 const VOICES = ['ぬむ！', 'ぬむぬむ', 'とんかつ'];
 const SPEECH_MS = 4000;
 const SCAN_SECONDS = 0.15;
-const LINE_VARIANTS = 3;
-const LINE_FPS = 6;
 const REST_KEY = 'pet-resting';
 
 const readResting = () => {
@@ -32,10 +33,6 @@ const saveResting = (isResting) => {
   }
 };
 
-const { viewBox, ground, eyes, closedEyes, tongue, tail } = PET_DRAWING;
-
-const Lines = ({ lines }) =>
-  lines.map((line) => <path key={line} className="pet__line" d={line} data-line={line} />);
 
 /**
  * メニューの上に住む、ぬむぬむとんかつ。NavigationDockの中に置く。
@@ -47,14 +44,12 @@ const Pet = ({ isRunning = false }) => {
   const [isResting, setIsResting] = useState(readResting);
   const [voice, setVoice] = useState(null);
   const [isAsleep, setIsAsleep] = useState(false);
+  const [depth, setDepth] = useState(null);
   const stageRef = useRef(null);
   const petRef = useRef(null);
   const touchRef = useRef(null);
-  const bodyRef = useRef(null);
-  const eyesRef = useRef(null);
-  const closedEyesRef = useRef(null);
-  const tongueRef = useRef(null);
-  const tailRef = useRef(null);
+  const figureRef = useRef(null);
+  const diverRef = useRef(null);
   const stateRef = useRef(null);
   const pokesRef = useRef(0);
   const optionsRef = useRef({ isRunning, isResting, isStill });
@@ -66,14 +61,10 @@ const Pet = ({ isRunning = false }) => {
   useEffect(() => {
     let pointer = null;
     let obstacles = [];
+    let depthSlot = null;
     let scanTime = SCAN_SECONDS;
-    let lineVariant = 0;
-    const lines = [...petRef.current.querySelectorAll('[data-line]')].map((element) => ({
-      element,
-      variants: Array.from({ length: LINE_VARIANTS }, (_, seed) =>
-        redrawLine(element.dataset.line, seed),
-      ),
-    }));
+    const drawPet = createPetFigure(figureRef.current);
+    let diver = null;
     const follow = (event) => {
       pointer = { x: event.clientX, y: event.clientY };
     };
@@ -108,6 +99,7 @@ const Pet = ({ isRunning = false }) => {
           bottom: box.bottom,
         };
         const layer = document.querySelector('[data-route-layer="current"]');
+        depthSlot = layer?.querySelector('[data-pet-depth]') ?? null;
         obstacles = findPetObstacles(layer, area).map((rect) => ({
           left: rect.left - box.left,
           right: rect.right - box.left,
@@ -116,10 +108,22 @@ const Pet = ({ isRunning = false }) => {
         }));
       }
 
+      const viewport = {
+        width: document.documentElement.clientWidth,
+        height: window.innerHeight,
+      };
       const state = stepPet(stateRef.current, dt, {
         ...options,
         stage,
         obstacles,
+        canDive: depthSlot !== null,
+        chooseRoute: () => {
+          const content = document.querySelector('[data-route-layer="current"] [data-route-content]');
+          return chooseDiveRoute(
+            { groundY: box.bottom, petWidth, petHeight, viewport },
+            (area) => isPageOpen(content, area),
+          );
+        },
         isFocused: petRef.current.querySelector(':focus-visible') !== null,
       });
       stateRef.current = state;
@@ -128,50 +132,49 @@ const Pet = ({ isRunning = false }) => {
       const pet = petRef.current;
       const y = petHeight - state.rise - pose.lift * petHeight;
       pet.style.transform = `translate(${state.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      pet.style.visibility = state.rise > 0 ? 'visible' : 'hidden';
+      // 裏に隠れている間も、キーボードでは選べるようにしておく。
+      pet.style.visibility = 'visible';
       pet.dataset.side = state.x + petWidth / 2 > box.width / 2 ? 'right' : 'left';
       pet.dataset.petMode = options.isRunning ? 'run' : state.mode;
-      bodyRef.current.setAttribute(
-        'transform',
-        `rotate(${pose.spin.toFixed(1)} 540 620) translate(${ground.x} ${ground.y}) ` +
-          `scale(${pose.scaleX.toFixed(3)} ${pose.scaleY.toFixed(3)}) ` +
-          `translate(${-ground.x} ${-ground.y})`,
-      );
 
-      eyesRef.current.style.display = pose.isAsleep ? 'none' : '';
-      closedEyesRef.current.style.display = pose.isAsleep ? '' : 'none';
-      if (!options.isStill && !pose.isAsleep) {
-        const faceX = box.left + state.x + petWidth / 2;
-        const faceY = box.bottom - state.rise + petHeight * 0.45;
-        const look =
-          pointer && state.mode !== 'walk' && !options.isRunning
-            ? Math.atan2(pointer.y - faceY, pointer.x - faceX)
-            : state.facing > 0
-              ? 0
-              : Math.PI;
-        const isBlinking = seconds % 2.7 < 0.13;
-        eyesRef.current.setAttribute(
-          'transform',
-          `translate(${(Math.cos(look) * 34).toFixed(1)} ${(Math.sin(look) * 26 + eyes.center.y).toFixed(1)}) ` +
-            `scale(1 ${isBlinking ? 0.12 : 1}) translate(0 ${-eyes.center.y})`,
-        );
-      }
-      tongueRef.current.setAttribute(
-        'transform',
-        `rotate(${(pose.wag * 7).toFixed(1)} ${tongue.pivot.x} ${tongue.pivot.y})`,
-      );
-      tailRef.current?.setAttribute(
-        'transform',
-        `rotate(${(pose.wag * 12).toFixed(1)} ${tail.pivot.x} ${tail.pivot.y})`,
-      );
+      const faceX = box.left + state.x + petWidth / 2;
+      const isLooking = pointer && state.mode !== 'walk' && !options.isRunning;
+      const lookTo = (x, y) => Math.atan2(pointer.y - y, pointer.x - x);
+      const ahead = state.facing > 0 ? 0 : Math.PI;
+      drawPet(pose, seconds, {
+        look: isLooking ? lookTo(faceX, box.bottom - state.rise + petHeight * 0.45) : ahead,
+        isFrozen: options.isStill || state.mode === 'rest',
+      });
 
-      const variant =
-        options.isStill || state.mode === 'rest'
-          ? 0
-          : Math.floor(seconds * LINE_FPS) % LINE_VARIANTS;
-      if (variant !== lineVariant) {
-        lineVariant = variant;
-        for (const { element, variants } of lines) element.setAttribute('d', variants[variant]);
+      // 奥にいる間だけ、ページの裏側にもう1つの体を置いて動かす。
+      setDepth(state.mode === 'dive' ? depthSlot : null);
+      const place =
+        state.mode === 'dive' &&
+        getDivePlace(state.modeTime, {
+          startX: faceX,
+          groundY: box.bottom,
+          route: state.diveRoute,
+          viewport,
+        });
+      const element = diverRef.current;
+      if (!element) diver = null;
+      else if (diver?.element !== element)
+        diver = { element, draw: createPetFigure(element.querySelector('svg')) };
+      if (diver) {
+        element.style.visibility = place ? 'visible' : 'hidden';
+        if (place) {
+          const hop = place.isHopping
+            ? getHopPose(seconds, place.facing)
+            : getPetPose({ ...state, mode: 'sit' }, seconds);
+          element.style.transform =
+            `translate(${(place.x - petWidth / 2).toFixed(1)}px, ${(place.y - petHeight).toFixed(1)}px) ` +
+            `scale(${place.scale.toFixed(3)})`;
+          element.firstElementChild.style.transform = `translateY(${((1 - place.rise - hop.lift) * petHeight).toFixed(1)}px)`;
+          diver.draw(hop, seconds, {
+            look: place.facing > 0 ? 0 : Math.PI,
+            isBack: place.isBack,
+          });
+        }
       }
       setIsAsleep(!options.isRunning && state.mode === 'sleep' && state.rise >= petHeight && state.headroom > 0.2);
     };
@@ -238,29 +241,7 @@ const Pet = ({ isRunning = false }) => {
           aria-label={isResting ? `${NUMUNUMU_TEXT}を起こす` : `${NUMUNUMU_TEXT}にさわる`}
           onClick={poke}
         >
-          <svg
-            viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`}
-            aria-hidden="true"
-          >
-            <g ref={bodyRef}>
-              {tail && (
-                <g ref={tailRef}>
-                  <Lines lines={tail.lines} />
-                </g>
-              )}
-              <path className="pet__outline" d={PET_DRAWING.outline} />
-              <Lines lines={PET_DRAWING.lines} />
-              <g ref={eyesRef}>
-                <Lines lines={eyes.lines} />
-              </g>
-              <g ref={closedEyesRef} style={{ display: 'none' }}>
-                <Lines lines={closedEyes.lines} />
-              </g>
-              <g ref={tongueRef}>
-                <Lines lines={tongue.lines} />
-              </g>
-            </g>
-          </svg>
+          <PetFigure ref={figureRef} />
         </button>
         {isAsleep && !voice && (
           <span className="pet__zzz" aria-hidden="true">
@@ -276,6 +257,15 @@ const Pet = ({ isRunning = false }) => {
           )}
         </div>
       </div>
+      {depth &&
+        createPortal(
+          <div ref={diverRef} className="pet-diver">
+            <div>
+              <PetFigure />
+            </div>
+          </div>,
+          depth,
+        )}
     </div>
   );
 };
