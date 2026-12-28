@@ -58,7 +58,6 @@ const ContentsPage = () => {
         visible: {
             opacity: 1,
             transition: {
-                delayChildren: 0.1, // 着いてから、ひと呼吸だけ置いて始める
                 staggerChildren: 0.03, // 各文字のアニメーション開始をずらす
             },
         },

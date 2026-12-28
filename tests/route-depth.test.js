@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  getArrival,
   getBackWallScale,
   getInterior,
   getMoveSeconds,
@@ -189,6 +190,18 @@ describe('宇宙から手前へ遡る動き', () => {
       expect(shown).toEqual([...shown].sort((a, b) => b - a));
       if (shown.length && end) expect(shown.at(-1)).toBeGreaterThan(end);
     }
+  });
+
+  it('演出が始まるときには、手前のページの穴が開ききって見えないか、ほぼ閉じている', () => {
+    for (const to of [2, 3, 4]) {
+      const move = { ...deeper, strength: 1.3, to };
+      const near = getSheetPose({ ...move, progress: getArrival(move) }, 'exit');
+      expect(near.hidden, String(to)).toBe(true);
+    }
+    for (const move of [{ ...shallower, strength: 1.3 }, home])
+      expect(getSheetPose({ ...move, progress: getArrival(move) }, 'enter').doorway).toBeLessThan(
+        0.07,
+      );
   });
 
   it('HOMEは最後に穴が閉じて現れ、変形を残さず止まる', () => {

@@ -155,12 +155,12 @@ it('登場の演出は、紙をくぐり終えてから始まり、去る間も�
 
   await show('works');
   await show('contact', { move: 'deeper', from: 1, to: 3, moveId: 1 }, page);
-  await setProgress(0.9);
+  await setProgress(0.6);
   await settle();
   expect(isArrived('current')).toBe('false');
   expect(getText().style.opacity).toBe('0');
 
-  await setProgress(1);
+  await setProgress(0.75);
   await settle();
   expect(isArrived('current')).toBe('true');
   expect(getText().style.opacity).toBe('1');
@@ -186,11 +186,11 @@ it('HOMEのCubeは、紙をくぐり終えるまで登場も操作の準備も�
 
   await show('links');
   await show('home', { move: 'shallower', from: 4, to: 0, moveId: 1 }, home);
-  await setProgress(0.9);
+  await setProgress(0.8);
   await act(async () => new Promise((resolve) => setTimeout(resolve, 600)));
   expect(getOpacity()).toBe(0);
 
-  await setProgress(1);
+  await setProgress(0.9);
   await act(async () => new Promise((resolve) => setTimeout(resolve, 2900)));
   expect(getOpacity()).toBe(1);
   expect(onIntroComplete).toHaveBeenCalledWith('home');

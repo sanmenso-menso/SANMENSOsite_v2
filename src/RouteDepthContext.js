@@ -1,5 +1,6 @@
 import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import { motionValue } from 'framer-motion';
+import { getArrival } from './utils/boxMoves';
 import { DEFAULT_DEPTH_SETTINGS } from './utils/routeDepth';
 import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
 
@@ -31,12 +32,18 @@ export const useIsMoving = (progress, moveId) => {
 };
 
 /**
- * 紙をくぐり終えて、このページに着いたか。登場の演出は、これがtrueになってから始める。
+ * 紙をくぐり終えたか。登場の演出は、これがtrueになってから始める。
  * 一度着いたページは、次のページへ去る間もtrueのままにする。
  */
 export const useHasArrived = () => {
-  const { isMoving } = useContext(RouteDepthContext);
+  const { isMoving, move, progress } = useContext(RouteDepthContext);
   const [hasArrived, setHasArrived] = useState(!isMoving);
   if (!isMoving && !hasArrived) setHasArrived(true);
+  useLayoutEffect(() => {
+    if (hasArrived) return undefined;
+    return progress.on('change', (value) => {
+      if (value >= getArrival({ move })) setHasArrived(true);
+    });
+  }, [hasArrived, move, progress]);
   return hasArrived || !isMoving;
 };

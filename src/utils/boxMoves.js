@@ -136,6 +136,13 @@ export const getSheetPose = (settings, role) => {
   return (role === 'exit') === to > from ? getNearPose(settings) : getFarPose(settings);
 };
 
+/**
+ * 登場の演出を始めてよい進み具合。ページが止まりきるのは待たない。
+ * 奥へ進むときは穴の縁が画面から消えたあと、戻るときは穴がほぼ閉じたとき。
+ */
+const ARRIVAL = { deeper: 0.7, shallower: 0.85, return: 0.95 };
+export const getArrival = ({ move }) => ARRIVAL[move] ?? 1;
+
 /** 箱の内側が見える移動か。 */
 export const showsInterior = ({ move }) => move !== 'fade' && move !== 'through';
 
