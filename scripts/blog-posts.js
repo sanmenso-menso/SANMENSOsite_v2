@@ -89,6 +89,56 @@ async function getImageSize(root, file, url) {
   return { width, height };
 }
 
+/** @typedef {{ kind: 'text' | 'photo' | 'note', tokens: any[] }} Piece */
+
+const isPhotos = ({ type, tokens }) =>
+  type === 'paragraph' &&
+  tokens.some((token) => token.type === 'image') &&
+  tokens.every((token) => ['image', 'br'].includes(token.type) || !token.raw.trim());
+
+/**
+ * 本文を、1枚ずつの紙に分ける。画像と引用はそれだけで1枚にし、
+ * 文章は大きい見出し(##)か区切り(---)で次の紙へ移る。
+ * @returns {Piece[]}
+ */
+export function splitPieces(tokens) {
+  /** @type {Piece[]} */
+  const pieces = [];
+  /** @type {Piece | undefined} */
+  let text;
+  for (const token of tokens) {
+    if (token.type === 'space' || token.type === 'def') continue;
+    // 見出しだけの紙は閉じずに、画像や引用の後ろの文章もそこへ続ける。
+    const isHeadingOnly = text?.tokens.every(({ type }) => type === 'heading');
+    if (token.type === 'hr') text = undefined;
+    else if (isPhotos(token) || token.type === 'blockquote') {
+      if (!isHeadingOnly) text = undefined;
+      if (token.type === 'blockquote') pieces.push({ kind: 'note', tokens: [token] });
+      else
+        for (const image of token.tokens.filter(({ type }) => type === 'image'))
+          pieces.push({ kind: 'photo', tokens: [{ ...token, tokens: [image] }] });
+    } else {
+      if (!text || (token.type === 'heading' && token.depth <= 2)) {
+        text = { kind: 'text', tokens: [] };
+        pieces.push(text);
+      }
+      text.tokens.push(token);
+    }
+  }
+  return pieces;
+}
+
+/** 文章の紙の隣に、すぐ後ろの画像か引用を1枚だけ並べる。画像や引用が続くときは2枚ずつ並べる。 */
+export function groupRows(pieces) {
+  const rows = [];
+  for (const piece of pieces) {
+    const row = rows.at(-1);
+    if (piece.kind !== 'text' && row?.length === 1) row.push(piece);
+    else rows.push([piece]);
+  }
+  return rows;
+}
+
 /** 本文をHTMLにする。画像には大きさを書き込み、読み込み中に文章が動かないようにする。 */
 export async function renderBody(root, file, body) {
   /** @type {Map<string, { width?: number, height?: number }>} */
@@ -96,10 +146,6 @@ export async function renderBody(root, file, body) {
   const marked = new Marked({
     gfm: true,
     breaks: true,
-    async: true,
-    walkTokens: async (token) => {
-      if (token.type === 'image') sizes.set(token.href, await getImageSize(root, file, token.href));
-    },
     renderer: {
       image({ href, title, text }) {
         const { width, height } = sizes.get(href) ?? {};
@@ -113,7 +159,19 @@ export async function renderBody(root, file, body) {
       },
     },
   });
-  return marked.parse(body);
+  const tokens = marked.lexer(body);
+  /** @type {Set<string>} */
+  const images = new Set();
+  marked.walkTokens(tokens, (token) => {
+    if (token.type === 'image') images.add(token.href);
+  });
+  for (const url of images) sizes.set(url, await getImageSize(root, file, url));
+
+  const renderPiece = (/** @type {Piece} */ piece) =>
+    `<div class="blog-piece blog-piece-${piece.kind}"><span class="blog-pin" aria-hidden="true"></span>${marked.parser(piece.tokens)}</div>`;
+  return groupRows(splitPieces(tokens))
+    .map((row) => `<div class="blog-row">${row.map(renderPiece).join('')}</div>`)
+    .join('\n');
 }
 
 /**

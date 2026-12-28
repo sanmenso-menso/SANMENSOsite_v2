@@ -6,7 +6,14 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { buildPostHtml } from '../scripts/build-blog.js';
 import { blogPlugin } from '../scripts/blog-plugin.js';
-import { parsePost, readPosts, renderBody, sortPosts } from '../scripts/blog-posts.js';
+import {
+  groupRows,
+  parsePost,
+  readPosts,
+  renderBody,
+  sortPosts,
+  splitPieces,
+} from '../scripts/blog-posts.js';
 import { getPageKey } from '../src/pageLoaders.js';
 import { getPageTitle, isKnownPath } from '../src/utils/routes.js';
 
@@ -63,6 +70,35 @@ describe('本文', () => {
     expect(html).toContain('説明</span>');
     expect(html).toContain('<a href="/works">中</a>');
     expect(html).toContain('<a href="https://note.com" target="_blank" rel="noopener noreferrer">');
+  });
+
+  it('文章・画像・引用を、1枚ずつの紙に分けて並べる', async () => {
+    const photo = '![](/images/numunumu_icon.webp)';
+    const html = await renderBody(
+      repositoryRoot,
+      'a.md',
+      `はじめ\n\n続き\n\n${photo}\n\n> 引用\n\n## 見出し\n\n文\n\n### 小見出し\n\n文\n\n---\n\n最後 ${photo}`,
+    );
+    const rows = html
+      .split('<div class="blog-row">')
+      .slice(1)
+      .map((row) => [...row.matchAll(/blog-piece-(\w+)/g)].map(([, kind]) => kind));
+    expect(rows).toEqual([['text', 'photo'], ['note'], ['text'], ['text']]);
+    expect(html).not.toContain('<hr');
+    expect(groupRows([{ kind: 'photo' }, { kind: 'photo' }, { kind: 'photo' }])).toHaveLength(2);
+  });
+
+  it('見出しのすぐ下に画像があっても、見出しと文章は同じ紙に残る', () => {
+    const image = { type: 'paragraph', raw: '', tokens: [{ type: 'image', raw: 'x' }] };
+    const pieces = splitPieces([
+      { type: 'heading', depth: 2 },
+      image,
+      { type: 'paragraph', raw: 'a', tokens: [{ type: 'text', raw: 'a' }] },
+    ]);
+    expect(pieces.map(({ kind, tokens }) => [kind, tokens.length])).toEqual([
+      ['text', 2],
+      ['photo', 1],
+    ]);
   });
 
   it('表示できない画像を、ビルドの前に知らせる', async () => {

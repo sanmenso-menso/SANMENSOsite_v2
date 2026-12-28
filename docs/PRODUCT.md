@@ -11,7 +11,7 @@ SANMENSOsite_v2は、SANMENSOの作品、活動、関連content、連絡先を�
 - ラジオ・取材・インタビューと共同制作は、主categoryを増やさず `Appearance` / `Press` と `Collaboration` の横断属性で示す。
 - サイト全体を1つの箱に見立て、ページの移動を箱の中の仕切りを開けて奥へ進む動きとして見せる。奥行きは表現にとどめ、3D空間にはしない。
 - HOMEとWORKSの往復を連続したvisual transitionとして提供する。同じCubeが途切れずに両ページを行き来する。
-- BLOGは、記事の紙を貼った緑の掲示板として見せる。
+- BLOGは、記事の紙を貼った緑の掲示板として見せる。記事の中も、文章・画像・引用を1枚ずつの紙に分けて貼る。
 - CONTENTS、LINKS、CONTACTから追加情報と外部導線を提供する。
 - reduced motionを含む利用環境へ配慮する。
 

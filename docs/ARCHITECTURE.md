@@ -48,7 +48,7 @@ HOMEとWORKSの間では、両ページのCubeを隠し、`CubeFlight` が1つ�
 
 ## Blog
 
-記事は `content/blog/<記事の名前>.md` に置く。書き方は `BLOG.md` を参照。`scripts/blog-plugin.js` がビルド時にHTMLへ変換し、一覧（`virtual:blog-posts`）とタイトルの対応表（`virtual:blog-titles`）を渡す。`marked` は開発用の依存で、閲覧者へは送らない。本文は開いた記事だけを読み込む。下書き（`draft: true`）は開発中だけ表示し、公開用のビルドには含めない。
+記事は `content/blog/<記事の名前>.md` に置く。書き方は `BLOG.md` を参照。`scripts/blog-plugin.js` がビルド時にHTMLへ変換し、一覧（`virtual:blog-posts`）とタイトルの対応表（`virtual:blog-titles`）を渡す。`marked` は開発用の依存で、閲覧者へは送らない。本文は開いた記事だけを読み込む。変換するとき、`scripts/blog-posts.js` が文章・画像・引用を1枚ずつの紙に分け、隣り合う紙を決める。下書き（`draft: true`）は開発中だけ表示し、公開用のビルドには含めない。
 
 postbuildの `scripts/build-blog.js` は、記事ごとに `dist/blog/<記事の名前>.html` を作る。SNSのカードにタイトルと画像を出すためと、`public/_redirects` に記事を1件ずつ書かずに済ませるためで、存在しない記事のURLは本来の404になる。
 
