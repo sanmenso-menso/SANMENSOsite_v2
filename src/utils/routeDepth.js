@@ -9,9 +9,10 @@ const PAGE_DEPTHS = {
   '/works': 1,
   '/contents': 2,
   contents: 2, // /contents/:id
-  '/contact': 3,
-  '/links': 4,
-  '/secret': 5,
+  '/blog': 3, // /blog/:slug も含む
+  '/contact': 4,
+  '/links': 5,
+  '/secret': 6,
 };
 
 /** rewindは、宇宙からHOMEまで引いていく廊下の長さ。 */

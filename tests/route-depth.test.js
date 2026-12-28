@@ -30,8 +30,8 @@ const contains = (points, [x, y]) =>
 
 describe('箱の中のページの並び', () => {
   it('奥へ進むか手前へ戻るかを、ページの並びから決める', () => {
-    expect(getRouteMove('/works', '/links')).toEqual({ move: 'deeper', from: 1, to: 4 });
-    expect(getRouteMove('/links', 'contents')).toEqual({ move: 'shallower', from: 4, to: 2 });
+    expect(getRouteMove('/works', '/links')).toEqual({ move: 'deeper', from: 1, to: 5 });
+    expect(getRouteMove('/links', 'contents')).toEqual({ move: 'shallower', from: 5, to: 2 });
     expect(getRouteMove('/contact', '/').move).toBe('shallower');
   });
 

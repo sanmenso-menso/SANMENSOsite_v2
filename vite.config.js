@@ -3,6 +3,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import { blogPlugin } from './scripts/blog-plugin.js';
 import { handleContact } from './server/contact.js';
 
 /** @type {false | 'hidden'} */
@@ -11,6 +12,7 @@ const sourceMap = process.env.GENERATE_SOURCEMAP === 'true' ? 'hidden' : false;
 export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
+    blogPlugin(),
     {
       name: 'portfolio-contact-dev',
       configureServer(server) {

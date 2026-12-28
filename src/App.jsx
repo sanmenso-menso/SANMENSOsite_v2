@@ -30,6 +30,7 @@ const WorksPage = lazyWithReload(pageLoaders.works);
 const LinksPage = lazyWithReload(pageLoaders.links);
 const ContactPage = lazyWithReload(pageLoaders.contact);
 const ContentsPage = lazyWithReload(pageLoaders.contents);
+const BlogPage = lazyWithReload(pageLoaders.blog);
 const SecretPage = lazyWithReload(pageLoaders.secret);
 const NotFoundPage = lazyWithReload(pageLoaders.notFound);
 const DepthTuner = import.meta.env.DEV ? lazy(() => import('./components/DepthTuner')) : null;
@@ -74,6 +75,13 @@ const ContentRoute = () => {
             <ContentsPage />
         </PageWrapper>
     );
+};
+
+const BlogPostRoute = ({ onNavigate }) => {
+    const { slug } = useParams();
+
+    if (!isKnownPath(`/blog/${slug}`)) return <NotFoundPage />;
+    return <PageWrapper><BlogPage onNavigate={onNavigate} /></PageWrapper>;
 };
 
 function AppContent() {
@@ -181,7 +189,10 @@ function AppContent() {
         setCompletedHomeEntryKey(entryKey);
     }, []);
 
-    const routeKey = pathname.startsWith('/contents/') ? 'contents' : pathname;
+    // 掲示板と記事は同じ1枚の仕切り。掲示板は残したまま、紙だけを入れ替える。
+    const isBlogPost = pathname.startsWith('/blog/') && !isNotFound;
+    const routeKey = pathname.startsWith('/contents/') ? 'contents' : isBlogPost ? '/blog' : pathname;
+    const scrollKey = isBlogPost ? pathname : routeKey;
     const contextValue = useMemo(() => ({ isNumunumuMode }), [isNumunumuMode]);
 
     const [trail, setTrail] = useState({ current: routeKey, previous: null, moveId: 0 });
@@ -209,7 +220,7 @@ function AppContent() {
     // 去るページは元のスクロール位置のまま残し、来るページだけを先頭から見せる。
     useLayoutEffect(() => {
         if (isPush) window.scrollTo(0, 0);
-    }, [isPush, routeKey]);
+    }, [isPush, scrollKey]);
 
     useEffect(() => {
         if (isNumunumuMode) {
@@ -310,6 +321,8 @@ function AppContent() {
                             )} />
                             <Route path="/contents" element={<PageWrapper><ContentsPage /></PageWrapper>} />
                             <Route path="/contents/:id" element={<ContentRoute />} />
+                            <Route path="/blog" element={<PageWrapper><BlogPage onNavigate={beginRouteTransition} /></PageWrapper>} />
+                            <Route path="/blog/:slug" element={<BlogPostRoute onNavigate={beginRouteTransition} />} />
                             <Route path="/links" element={<PageWrapper><LinksPage /></PageWrapper>} />
                             <Route path="/contact" element={<PageWrapper><ContactPage /></PageWrapper>} />
                             <Route path="/secret" element={<SecretPage />} />

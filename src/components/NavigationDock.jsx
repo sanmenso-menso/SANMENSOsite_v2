@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, Tag, Globe, Send, Gamepad2 } from 'lucide-react';
+import { Home, Tag, Globe, Send, Gamepad2, Pin } from 'lucide-react';
 import { useNumunumu } from '../NumunumuContext';
 
 const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false }) => {
@@ -10,6 +10,7 @@ const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false })
         { id: 'home', label: 'HOME', icon: Home },
         { id: 'works', label: 'WORKS', icon: Tag },
         { id: 'contents', label: 'CONTENTS', icon: Gamepad2 },
+        { id: 'blog', label: 'BLOG', icon: Pin },
         { id: 'contact', label: 'CONTACT', icon: Send },
         { id: 'links', label: 'LINKS', icon: Globe },
 
@@ -40,7 +41,7 @@ const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false })
                             disabled={disabled}
                             aria-label={isNumunumuMode ? `${numuText}（${item.label}）` : item.label}
                             aria-current={isActive ? 'page' : undefined}
-                            className={`relative px-2 py-2 md:w-28 md:px-6 md:py-3 group flex items-center justify-center gap-1 md:flex-col md:gap-0 disabled:cursor-wait disabled:opacity-60 ${isActive ? 'w-20' : 'w-12'}`}
+                            className={`relative px-2 py-2 md:w-28 md:px-6 md:py-3 group flex items-center justify-center gap-1 md:flex-col md:gap-0 disabled:cursor-wait disabled:opacity-60 ${isActive ? 'w-20' : 'w-11'}`}
                         >
                             {isActive && <div className="absolute inset-0 bg-white/10 rounded-full" />}
                             <span className={`relative z-10 transition-colors duration-300 ${isActive ? 'text-[#FFD700]' : 'text-white group-hover:text-[#FFD700]'}`}>

@@ -26,6 +26,7 @@ describe('route contracts', () => {
     '/portfolio/works',
     '/portfolio/contact',
     '/contents',
+    '/blog',
     '/links',
     '/contact',
     '/secret',
@@ -36,6 +37,8 @@ describe('route contracts', () => {
 
   it.each([
     '/unknown',
+    '/blog/unknown',
+    '/blog/constructor',
     '/contents/unknown',
     '/contents/kinetic-visualizer/extra',
     '/portfolio/unknown',
