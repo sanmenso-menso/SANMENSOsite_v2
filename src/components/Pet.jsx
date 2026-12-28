@@ -12,7 +12,8 @@ import { findPetObstacles, isPageOpen } from '../utils/petObstacles';
 import PetFigure from './PetFigure';
 import './Pet.css';
 
-const VOICES = ['ぬむ！', 'ぬむぬむ', 'とんかつ'];
+// 基本は名前を言い、5回に1回だけ短く鳴く。
+const VOICES = [NUMUNUMU_TEXT, NUMUNUMU_TEXT, NUMUNUMU_TEXT, NUMUNUMU_TEXT, 'ぬむ！'];
 const SPEECH_MS = 4000;
 const SCAN_SECONDS = 0.15;
 const REST_KEY = 'pet-resting';

@@ -38,9 +38,19 @@ it('speaks when poked and goes quiet again', async () => {
   await render();
   expect(container.querySelector('[role="status"]').textContent).toBe('');
   await click('.pet__touch');
-  expect(container.querySelector('[role="status"]').textContent).toBe('ぬむ！');
+  expect(container.querySelector('[role="status"]').textContent).toBe('ぬむぬむとんかつ');
   await act(async () => vi.advanceTimersByTime(5000));
   expect(container.querySelector('[role="status"]').textContent).toBe('');
+});
+
+it('mostly says its own name', async () => {
+  await render();
+  const voices = [];
+  for (let count = 0; count < 5; count++) {
+    await click('.pet__touch');
+    voices.push(container.querySelector('[role="status"]').textContent);
+  }
+  expect(voices).toEqual([...Array(4).fill('ぬむぬむとんかつ'), 'ぬむ！']);
 });
 
 it('remembers that it was told to rest, until it is woken', async () => {
