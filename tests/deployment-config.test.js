@@ -24,6 +24,8 @@ describe('static hosting security and routing', () => {
     expect(redirects).not.toContain('/index.html');
     expect(redirects).not.toMatch(/\/portfolio\/\*/);
     expect(redirects).not.toMatch(/\/contents\/\*/);
+    expect(redirects).toMatch(/^\/blog\s+\/\s+200$/m);
+    expect(redirects).not.toMatch(/\/blog\/\S/);
   });
 
   it('preserves the compiled app for the original 404 design and excludes it from indexing', () => {

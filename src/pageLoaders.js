@@ -5,6 +5,7 @@ export const pageLoaders = {
     home: () => import('./components/MagicCube'),
     works: () => import('./pages/WorksPage'),
     contents: () => import('./pages/ContentsPage'),
+    blog: () => import('./pages/BlogPage'),
     links: () => import('./pages/LinksPage'),
     contact: () => import('./pages/ContactPage'),
     secret: () => import('./pages/SecretPage'),

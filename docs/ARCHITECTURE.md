@@ -36,7 +36,7 @@ WORKSの作品panelは主categoryに対応する面色を持ち、複数category
 
 LINKSの壁は、削った面積が `src/utils/scratchWall.js` の `BREAK_COVERAGE` に達すると壊れる。移動の回数や画面の更新頻度には依存しない。裏ページは壁をわざわざ削りきろうとする人がたまたま見つけるくらいを狙い、リンクを探すだけでは壊れない幅と割合にしている。HOMEのCubeを離したときの勢いとドラッグ直後のclickの扱いは `src/utils/cubeDrag.js` が担う。
 
-従来サイトは全体を1つの箱とみなす。HOMEが箱の正面で、WORKS、CONTENTS、CONTACT、LINKSの順に奥へ仕切りが並び、LINKSの壁の穴を抜けた先の `/secret` は、箱が浮かぶ宇宙になる。宇宙から戻るときは、後ろ向きのまま壁の穴を抜け、ふだんより長く伸ばした箱の中を手前のページまで一気に引いていく。伸ばす長さは `DEFAULT_DEPTH_SETTINGS` の `rewind` で決める。並び順と移動の種類は `src/utils/routeDepth.js`、各ページと箱の形は `src/utils/boxMoves.js` が、移動の進み具合（0から1）だけから計算する。3D空間は使わず、遠いものほど小さくする割り算だけで奥行きを出す。`RouteSheet` が仕切りとしてページを動かし、`BoxStage` が移動中だけ箱の内側と、宇宙から戻るときに抜けてくる奥の壁を描く。
+従来サイトは全体を1つの箱とみなす。HOMEが箱の正面で、WORKS、CONTENTS、BLOG、CONTACT、LINKSの順に奥へ仕切りが並び、LINKSの壁の穴を抜けた先の `/secret` は、箱が浮かぶ宇宙になる。宇宙から戻るときは、後ろ向きのまま壁の穴を抜け、ふだんより長く伸ばした箱の中を手前のページまで一気に引いていく。伸ばす長さは `DEFAULT_DEPTH_SETTINGS` の `rewind` で決める。並び順と移動の種類は `src/utils/routeDepth.js`、各ページと箱の形は `src/utils/boxMoves.js` が、移動の進み具合（0から1）だけから計算する。3D空間は使わず、遠いものほど小さくする割り算だけで奥行きを出す。`RouteSheet` が仕切りとしてページを動かし、`BoxStage` が移動中だけ箱の内側と、宇宙から戻るときに抜けてくる奥の壁を描く。
 
 裏ページの宇宙は、生のWebGLで描く1枚のcanvasで、LINKSの壁の穴からも同じものが見える。`src/utils/spaceShader.js` が見え方（回路と流れる信号、画素の星、網点の星雲）、`src/utils/spaceView.js` が移動の進み具合に応じた位置と速さ、`src/utils/space.js` がcanvasの受け渡しと描画を担う。描画が追いつかない環境では画素を自動で粗くし、WebGLが使えない環境では `SpaceView.css` の動かない網点の星空を表示する。動きを減らす設定では、見え方が変わったときだけ描き直す。
 
@@ -45,6 +45,14 @@ LINKSの壁が壊れると、相互リンクのバナーは破片と一緒に穴
 LINKSの壁の割れ方は `src/utils/wallFracture.js` が決める。乱数は固定で、穴の輪郭は抜け落ちる破片の境目と同じ線になるため、破片・穴・ページ移動の形が必ずそろう。破片とリンクの動き（`src/utils/wallDebris.js`）は壊れてからの秒数だけで決まり、壁を戻すときは同じ動きを逆に進める。描画は `src/utils/wallPainter.js`、粉や苔のかけらは `src/utils/wallDust.js`、全体の進行は `src/components/ConcreteWall.jsx` が担う。
 
 HOMEとWORKSの間では、両ページのCubeを隠し、`CubeFlight` が1つのCubeだけをページの外で飛ばす。両端で各ページのCubeとぴったり重なるよう、位置、大きさ、向き、遠近を `src/utils/cubeFlight.js` で補間する。Cubeの6面は `preserve-3d` にまとめず、面ごとに変形する。まとめると、ページの拡大縮小中に黒い線が走ることがある。
+
+## Blog
+
+記事は `content/blog/<記事の名前>.md` に置く。書き方は `BLOG.md` を参照。`scripts/blog-plugin.js` がビルド時にHTMLへ変換し、一覧（`virtual:blog-posts`）とタイトルの対応表（`virtual:blog-titles`）を渡す。`marked` は開発用の依存で、閲覧者へは送らない。本文は開いた記事だけを読み込む。変換するとき、`scripts/blog-posts.js` が文章・画像・引用を1枚ずつの紙に分け、隣り合う紙を決める。下書き（`draft: true`）は開発中だけ表示し、公開用のビルドには含めない。
+
+postbuildの `scripts/build-blog.js` は、記事ごとに `dist/blog/<記事の名前>.html` を作る。SNSのカードにタイトルと画像を出すためと、`public/_redirects` に記事を1件ずつ書かずに済ませるためで、存在しない記事のURLは本来の404になる。
+
+記事はサイト自身のリポジトリにある信頼できる文章として扱い、HTMLの無害化はしない。外部から投稿を受け付ける場合は見直す。
 
 ## Build and deployment assets
 
