@@ -43,17 +43,17 @@ const ContactPage = () => {
                 }
                 `}
             </style>
-            <div className="bg-white border-4 border-black p-6 md:p-8 shadow-[8px_8px_0px_rgba(0,0,0,0.3)]">
+            <div className="bg-white border-4 border-black p-4 sm:p-6 md:p-8 shadow-[8px_8px_0px_rgba(0,0,0,0.3)]">
                 <h2 className="text-4xl md:text-6xl font-black font-sans mb-6">{isNumunumuMode ? numuText : 'CONTACT'}</h2>
-                <p className="font-serif font-bold text-base md:text-lg mb-6">{isNumunumuMode ? numuText : 'お仕事のご依頼やお問い合わせは、'}<br/>{isNumunumuMode ? '' : '以下のメールアドレスまでご連絡ください。'}</p>
+                <p className="font-serif font-bold text-sm [text-wrap:balance] sm:text-base md:text-lg mb-6">{isNumunumuMode ? numuText : 'お仕事のご依頼やお問い合わせは、'}<br/>{isNumunumuMode ? '' : '以下のメールアドレスまでご連絡ください。'}</p>
                 
                 <div 
                     className="relative mb-8"
                     onMouseEnter={() => !isNumunumuMode && setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
                 >
-                    <a href={isNumunumuMode ? '#' : "mailto:sanmensoworks@gmail.com"} className="relative z-10 inline-flex items-center gap-2 md:gap-3 bg-[#FFD700] text-black px-6 py-3 md:px-8 md:py-4 font-bold text-lg md:text-xl hover:bg-black hover:text-[#FFD700] hover:-translate-y-1 transition-all border-2 border-black shadow-[4px_4px_0px_rgba(0,0,0,0.3)]">
-                        <Mail size={24} />
+                    <a href={isNumunumuMode ? '#' : "mailto:sanmensoworks@gmail.com"} className="relative z-10 inline-flex items-center max-w-full gap-2 md:gap-3 bg-[#FFD700] text-black px-3 sm:px-6 py-3 md:px-8 md:py-4 font-bold text-[clamp(0.75rem,4vw,1.125rem)] md:text-xl hover:bg-black hover:text-[#FFD700] hover:-translate-y-1 transition-all border-2 border-black shadow-[4px_4px_0px_rgba(0,0,0,0.3)]">
+                        <Mail className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
                         {isNumunumuMode ? numuText : 'sanmensoworks@gmail.com'}
                     </a>
 
