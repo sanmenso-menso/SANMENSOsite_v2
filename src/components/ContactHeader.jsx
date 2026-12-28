@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useNumunumu } from '../NumunumuContext';
+import { useHasArrived } from '../RouteDepthContext';
 
 // 勢いの強いイージングカーブのセット
 const strongEasings = [
@@ -17,6 +18,7 @@ const strongEasings = [
 
 const ContactHeader = () => {
     const { isNumunumuMode } = useNumunumu();
+    const hasArrived = useHasArrived();
     const numuText = 'ぬむぬむとんかつ';
 
     const textLines = useMemo(() => isNumunumuMode 
@@ -119,7 +121,7 @@ const ContactHeader = () => {
             <motion.div
                 className="text-center"
                 initial="initial"
-                animate="animate"
+                animate={hasArrived ? 'animate' : 'initial'}
             >
                 {linesWithCharData.map((line, lineIndex) => (
                     <div key={lineIndex} className="flex justify-center" aria-label={textLines[lineIndex]}>

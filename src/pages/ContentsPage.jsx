@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
+import { useHasArrived } from '../RouteDepthContext';
 import AccessibleDialog from '../components/AccessibleDialog';
 import { lazyWithReload } from '../utils/lazyWithReload';
 
@@ -29,6 +30,7 @@ const ContentsPage = () => {
     const { id } = useParams();
     const navigate = useNavigate();
     const { isNumunumuMode } = useNumunumu();
+    const hasArrived = useHasArrived();
     const numuText = NUMUNUMU_TEXT;
 
     const displayContents = isNumunumuMode ? contents.map(c => ({
@@ -56,7 +58,7 @@ const ContentsPage = () => {
         visible: {
             opacity: 1,
             transition: {
-                delayChildren: 0.23, // アニメーション全体の開始を0.1秒遅らせる
+                delayChildren: 0.1, // 着いてから、ひと呼吸だけ置いて始める
                 staggerChildren: 0.03, // 各文字のアニメーション開始をずらす
             },
         },
@@ -85,7 +87,7 @@ const ContentsPage = () => {
             <header className="mb-8 md:mb-12 border-b-4 border-black pb-6 border-double">
                 <div>
                     <div className="overflow-hidden">
-                        <motion.h1 className="text-[9.5vw] sm:text-6xl md:text-8xl font-black tracking-tighter leading-none font-sans whitespace-nowrap" variants={containerVariants} initial={id ? "visible" : "hidden"} animate="visible" aria-label={title}>
+                        <motion.h1 className="text-[9.5vw] sm:text-6xl md:text-8xl font-black tracking-tighter leading-none font-sans whitespace-nowrap" variants={containerVariants} initial={id ? "visible" : "hidden"} animate={id || hasArrived ? "visible" : "hidden"} aria-label={title}>
                             {titleChars.map((char, index) => (
                                 <motion.span key={`${char}-${index}`} variants={letterVariants} className="inline-block">
                                     {char === " " ? "\u00A0" : char}

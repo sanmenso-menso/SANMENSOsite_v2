@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, usePresence } from 'framer-motion';
-import { RouteDepthContext } from '../RouteDepthContext';
+import { RouteDepthContext, useHasArrived } from '../RouteDepthContext';
 import { getMoveSeconds, getSheetPose } from '../utils/boxMoves';
 
 const getViewport = () => ({
@@ -30,6 +30,7 @@ const RouteSheet = ({ children, background }) => {
   const [isPresent, safeToRemove] = usePresence();
   const depth = useContext(RouteDepthContext);
   const { progress, moveId } = depth;
+  const hasArrived = useHasArrived();
   const layerRef = useRef(null);
   const boardRef = useRef(null);
   const paperRef = useRef(null);
@@ -121,6 +122,7 @@ const RouteSheet = ({ children, background }) => {
       ref={layerRef}
       data-route-layer={isPresent ? 'current' : 'exiting'}
       data-route-move={depth.move}
+      data-route-arrived={hasArrived}
       aria-hidden={isPresent ? undefined : true}
       className={[
         'col-start-1 row-start-1 min-h-screen w-full min-w-0',

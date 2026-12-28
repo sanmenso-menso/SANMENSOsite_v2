@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { AnimatePresence, motionValue } from 'framer-motion';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import BoxStage from '../src/components/BoxStage.jsx';
+import ContactHeader from '../src/components/ContactHeader.jsx';
 import MagicCube from '../src/components/MagicCube.jsx';
 import RouteSheet from '../src/components/RouteSheet.jsx';
 import WorkFilterCube from '../src/components/WorkFilterCube.jsx';
@@ -145,3 +146,52 @@ it('動きのない切り替えでは、箱を見せず、ページも変形し�
   for (const layer of container.querySelectorAll('[data-route-layer]'))
     expect(layer.firstChild.style.transform).toBe('');
 });
+
+it('登場の演出は、紙をくぐり終えてから始まり、去る間も巻き戻らない', async () => {
+  const getText = () => container.querySelector('[aria-label="もっと"] > div');
+  const isArrived = (name) => getLayer(name).dataset.routeArrived;
+  const settle = () => act(async () => new Promise((resolve) => setTimeout(resolve, 2300)));
+  const page = <ContactHeader />;
+
+  await show('works');
+  await show('contact', { move: 'deeper', from: 1, to: 3, moveId: 1 }, page);
+  await setProgress(0.9);
+  await settle();
+  expect(isArrived('current')).toBe('false');
+  expect(getText().style.opacity).toBe('0');
+
+  await setProgress(1);
+  await settle();
+  expect(isArrived('current')).toBe('true');
+  expect(getText().style.opacity).toBe('1');
+
+  await show('links', { move: 'deeper', from: 3, to: 4, moveId: 2 });
+  await setProgress(0.5);
+  expect([isArrived('current'), isArrived('exiting')]).toEqual(['false', 'true']);
+  expect(getText().style.opacity).toBe('1');
+});
+
+it('HOMEのCubeは、紙をくぐり終えるまで登場も操作の準備もしない', async () => {
+  const onIntroComplete = vi.fn();
+  const home = (
+    <MagicCube
+      onSelect={() => {}}
+      onIntroComplete={onIntroComplete}
+      entryKey="home"
+      isOpening={false}
+    />
+  );
+  const getOpacity = () =>
+    Number(container.querySelector('[data-shared-cube="home"]').firstChild.style.opacity);
+
+  await show('links');
+  await show('home', { move: 'shallower', from: 4, to: 0, moveId: 1 }, home);
+  await setProgress(0.9);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 600)));
+  expect(getOpacity()).toBe(0);
+
+  await setProgress(1);
+  await act(async () => new Promise((resolve) => setTimeout(resolve, 2900)));
+  expect(getOpacity()).toBe(1);
+  expect(onIntroComplete).toHaveBeenCalledWith('home');
+}, 10000);

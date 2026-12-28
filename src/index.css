@@ -37,3 +37,10 @@ body {
   }
 
 }
+
+/* 登場の演出は、紙をくぐり終えてページに着くまで、始まる前の姿で待つ。 */
+[data-route-arrived='false'] *,
+[data-route-arrived='false'] *::before,
+[data-route-arrived='false'] *::after {
+  animation-play-state: paused !important;
+}

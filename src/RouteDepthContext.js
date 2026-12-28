@@ -1,4 +1,4 @@
-import { createContext, useLayoutEffect, useState } from 'react';
+import { createContext, useContext, useLayoutEffect, useState } from 'react';
 import { motionValue } from 'framer-motion';
 import { DEFAULT_DEPTH_SETTINGS } from './utils/routeDepth';
 import { DEFAULT_SPACE_SETTINGS } from './utils/spaceView';
@@ -28,4 +28,15 @@ export const useIsMoving = (progress, moveId) => {
     [moveId, progress],
   );
   return finishedMoveId !== moveId;
+};
+
+/**
+ * 紙をくぐり終えて、このページに着いたか。登場の演出は、これがtrueになってから始める。
+ * 一度着いたページは、次のページへ去る間もtrueのままにする。
+ */
+export const useHasArrived = () => {
+  const { isMoving } = useContext(RouteDepthContext);
+  const [hasArrived, setHasArrived] = useState(!isMoving);
+  if (!isMoving && !hasArrived) setHasArrived(true);
+  return hasArrived || !isMoving;
 };

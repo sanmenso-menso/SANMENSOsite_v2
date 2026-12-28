@@ -290,7 +290,7 @@ function AppContent() {
                                     </div>
                                     <motion.div
                                         initial={{ opacity: isHomeReturning ? 1 : 0 }}
-                                        animate={{ opacity: isOpening ? 0 : 1 }}
+                                        animate={{ opacity: isOpening || (isMoving && !isHomeReturning) ? 0 : 1 }}
                                         transition={{ delay: shouldReduceMotion ? 0 : 2.5 }}
                                         className="absolute bottom-28 sm:bottom-32 pointer-events-none z-50"
                                     >
