@@ -84,6 +84,7 @@ it('移動が終わると、去ったページと箱が消え、来たページ�
   await show('links', { move: 'deeper', from: 1, to: 4, moveId: 1 });
   await setProgress(0.4);
   expect(getLayer('current').firstChild.style.transform).toMatch(/scale/);
+  expect(getLayer('exiting').firstChild.style.clipPath).toMatch(/^polygon\(evenodd/);
   await setProgress(1);
   expect(getLayer('exiting')).toBeNull();
   expect(container.querySelector('[data-box-interior]')).toBeNull();

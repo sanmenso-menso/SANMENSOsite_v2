@@ -203,7 +203,7 @@ function AppContent() {
         hole,
     }), [depthSettings, shouldReduceMotion, trail, isMoving, progress, exitScrollY, hole]);
 
-    // WORKSから戻るときは、案内も含めて元のHOMEがそのまま滑り込んでくる。
+    // WORKSから戻るときは、案内も含めて元のHOMEの穴がそのまま閉じて現れる。
     const isHomeReturning = hasCubeFlight(depthValue) && depthValue.to === 0;
 
     // 去るページは元のスクロール位置のまま残し、来るページだけを先頭から見せる。

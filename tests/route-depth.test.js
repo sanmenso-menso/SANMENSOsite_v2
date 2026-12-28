@@ -52,7 +52,7 @@ describe('箱の中のページの並び', () => {
 });
 
 describe('箱の中の移動', () => {
-  it('HOMEとWORKSの間も他のページと同じ引き戸で動き、Cubeの飛行が加わる', () => {
+  it('HOMEとWORKSの間も他のページと同じ動きで進み、Cubeの飛行が加わる', () => {
     for (const [from, to] of [
       ['/', '/works'],
       ['/works', '/'],
@@ -78,9 +78,23 @@ describe('箱の中の移動', () => {
   });
 
   it('去るページは元の位置から、枠のない姿で動き始める', () => {
-    const { transform, frame } = getSheetPose({ ...deeper, progress: 0 }, 'exit');
-    expect(transform.match(/-?[\d.]+/g).map((value) => Math.abs(Number(value)))).toEqual([1, 0]);
-    expect(frame).toBe(0);
+    const pose = getSheetPose({ ...deeper, progress: 0 }, 'exit');
+    expect(readScale(pose)).toBe(1);
+    expect([pose.frame, pose.doorway, pose.hidden]).toEqual([0, 0, false]);
+  });
+
+  it('手前のページの穴は開き続け、進み終える前に縁が画面の外へ出る', () => {
+    for (const strength of [0, 0.5, 1.3, 5])
+      for (const to of [2, 3, 4]) {
+        const near = Array.from({ length: 41 }, (_, index) =>
+          getSheetPose({ ...deeper, to, strength, progress: index / 40 }, 'exit'),
+        );
+        const sizes = near.map(({ doorway }) => doorway);
+        expect(sizes).toEqual([...sizes].sort((a, b) => a - b));
+        const hiddenFrom = near.findIndex(({ hidden }) => hidden);
+        expect(hiddenFrom, `${strength} ${to}`).toBeGreaterThan(10);
+        expect(near.slice(hiddenFrom).every(({ hidden }) => hidden)).toBe(true);
+      }
   });
 
   it('戻る動きは、進む動きの逆再生になる', () => {
@@ -177,9 +191,11 @@ describe('宇宙から手前へ遡る動き', () => {
     }
   });
 
-  it('HOMEは最後に横から閉まり、変形を残さず止まる', () => {
+  it('HOMEは最後に穴が閉じて現れ、変形を残さず止まる', () => {
     expect(getSheetPose({ ...home, progress: 0.7 }, 'enter').hidden).toBe(true);
-    expect(readScale(getSheetPose({ ...home, progress: 0.9999 }, 'enter'))).toBeCloseTo(1, 2);
+    const last = getSheetPose({ ...home, progress: 0.9999 }, 'enter');
+    expect(readScale(last)).toBeCloseTo(1, 2);
+    expect(last.doorway).toBeCloseTo(0, 2);
     expect(getSheetPose({ ...home, progress: 1 }, 'enter')).toEqual({ zIndex: 10 });
   });
 

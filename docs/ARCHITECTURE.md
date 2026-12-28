@@ -36,7 +36,7 @@ WORKSの作品panelは主categoryに対応する面色を持ち、複数category
 
 LINKSの壁は、削った面積が `src/utils/scratchWall.js` の `BREAK_COVERAGE` に達すると壊れる。移動の回数や画面の更新頻度には依存しない。裏ページは壁をわざわざ削りきろうとする人がたまたま見つけるくらいを狙い、リンクを探すだけでは壊れない幅と割合にしている。HOMEのCubeを離したときの勢いとドラッグ直後のclickの扱いは `src/utils/cubeDrag.js` が担う。
 
-従来サイトは全体を1つの箱とみなす。HOMEが箱の正面で、WORKS、CONTENTS、CONTACT、LINKSの順に奥へ仕切りが並び、LINKSの壁の穴を抜けた先の `/secret` は、箱が浮かぶ宇宙になる。宇宙から戻るときは、後ろ向きのまま壁の穴を抜け、ふだんより長く伸ばした箱の中を手前のページまで一気に引いていく。伸ばす長さは `DEFAULT_DEPTH_SETTINGS` の `rewind` で決める。並び順と移動の種類は `src/utils/routeDepth.js`、各ページと箱の形は `src/utils/boxMoves.js` が、移動の進み具合（0から1）だけから計算する。3D空間は使わず、遠いものほど小さくする割り算だけで奥行きを出す。`RouteSheet` が仕切りとしてページを動かし、`BoxStage` が移動中だけ箱の内側と、宇宙から戻るときに抜けてくる奥の壁を描く。
+従来サイトは全体を1つの箱とみなす。HOMEが箱の正面で、WORKS、CONTENTS、CONTACT、LINKSの順に奥へ仕切りが並び、LINKSの壁の穴を抜けた先の `/secret` は、箱が浮かぶ宇宙になる。宇宙から戻るときは、後ろ向きのまま壁の穴を抜け、ふだんより長く伸ばした箱の中を手前のページまで一気に引いていく。伸ばす長さは `DEFAULT_DEPTH_SETTINGS` の `rewind` で決める。並び順と移動の種類は `src/utils/routeDepth.js`、各ページと箱の形は `src/utils/boxMoves.js` が、移動の進み具合（0から1）だけから計算する。3D空間は使わず、遠いものほど小さくする割り算だけで奥行きを出す。手前のページは真ん中に四角い穴が開き、縁が画面の外へ出るまで広がる。戻るときと宇宙から着くときは、逆に穴が閉じてページが現れる。`RouteSheet` が仕切りとしてページを動かし、`BoxStage` が移動中だけ箱の内側と、宇宙から戻るときに抜けてくる奥の壁を描く。
 
 裏ページの宇宙は、生のWebGLで描く1枚のcanvasで、LINKSの壁の穴からも同じものが見える。`src/utils/spaceShader.js` が見え方（回路と流れる信号、画素の星、網点の星雲）、`src/utils/spaceView.js` が移動の進み具合に応じた位置と速さ、`src/utils/space.js` がcanvasの受け渡しと描画を担う。描画が追いつかない環境では画素を自動で粗くし、WebGLが使えない環境では `SpaceView.css` の動かない網点の星空を表示する。動きを減らす設定では、見え方が変わったときだけ描き直す。
 

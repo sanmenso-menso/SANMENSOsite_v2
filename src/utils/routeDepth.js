@@ -15,7 +15,7 @@ const PAGE_DEPTHS = {
 };
 
 /** rewindは、宇宙からHOMEまで引いていく廊下の長さ。 */
-export const DEFAULT_DEPTH_SETTINGS = { strength: 1, seconds: 0.6, rewind: 1 };
+export const DEFAULT_DEPTH_SETTINGS = { strength: 1.3, seconds: 0.65, rewind: 1 };
 
 const STILL = { move: 'fade', from: 0, to: 0 };
 
