@@ -9,6 +9,18 @@
   pointer-events: none;
 }
 
+/* 穴へ飛び込む間の体。ページより手前に出す。 */
+.pet-leap {
+  --pet-width: 104px;
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+  pointer-events: none;
+}
+
 /* 奥へ潜り込んだときの体。床より下を切り、床から出入りするように見せる。 */
 .pet-diver {
   --pet-width: 104px;
@@ -125,6 +137,7 @@
 
 @media (max-width: 767px) {
   .pet,
+  .pet-leap,
   .pet-diver {
     --pet-width: 76px;
   }

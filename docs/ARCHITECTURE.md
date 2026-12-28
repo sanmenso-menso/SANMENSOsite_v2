@@ -46,7 +46,7 @@ LINKSの壁の割れ方は `src/utils/wallFracture.js` が決める。乱数は�
 
 HOMEとWORKSの間では、両ページのCubeを隠し、`CubeFlight` が1つのCubeだけをページの外で飛ばす。両端で各ページのCubeとぴったり重なるよう、位置、大きさ、向き、遠近を `src/utils/cubeFlight.js` で補間する。Cubeの6面は `preserve-3d` にまとめず、面ごとに変形する。まとめると、ページの拡大縮小中に黒い線が走ることがある。
 
-メニューの上には、ペットのぬむぬむとんかつ（`src/components/Pet.jsx`）が住む。`/secret` と404には出さない。絵は `src/data/petDrawing.js`、行動は `src/utils/petBrain.js`、避けるものの検出は `src/utils/petObstacles.js` が担い、絵を描き替えるときは `petDrawing.js` だけを直す。0.15秒ごとに今のページの文字と操作部品の位置を調べ、重ならない高さまでメニューの裏に潜る。文字が画像や箱に入っていて文字の範囲だけでは足りないときは、その要素に `data-pet-avoid` を付ける。さわると出る「おやすみ」で動きを止められ、`localStorage` の `pet-resting` に記録する。動きを減らす設定では歩かない。ときどき画面の奥へ潜り込み、`RouteSheet` の紙と中身の間（`data-pet-depth`）を小さくなって歩く。道のりは `src/utils/petDive.js` が決め、奥で文字や箱に隠れずに見える場所がないページでは潜り込まない。
+メニューの上には、ペットのぬむぬむとんかつ（`src/components/Pet.jsx`）が住む。`/secret` と404には出さない。絵は `src/data/petDrawing.js`、行動は `src/utils/petBrain.js`、避けるものの検出は `src/utils/petObstacles.js` が担い、絵を描き替えるときは `petDrawing.js` だけを直す。0.15秒ごとに今のページの文字と操作部品の位置を調べ、重ならない高さまでメニューの裏に潜る。文字が画像や箱に入っていて文字の範囲だけでは足りないときは、その要素に `data-pet-avoid` を付ける。さわると出る「おやすみ」で動きを止められ、`localStorage` の `pet-resting` に記録する。動きを減らす設定では歩かない。ページの移動中は、移動の進み具合に合わせて踏み切りから着地まで1回で跳ぶ（`src/utils/petLeap.js`）。`/secret` へ進むときはメニューが先に消えるため、`PetLeap` が引き継いで壁の穴へ飛び込み、戻るときは穴から飛び出してメニューに着地する。ときどき画面の奥へ潜り込み、`RouteSheet` の紙と中身の間（`data-pet-depth`）を小さくなって歩く。道のりは `src/utils/petDive.js` が決め、奥で文字や箱に隠れずに見える場所がないページでは潜り込まない。
 
 ## Build and deployment assets
 

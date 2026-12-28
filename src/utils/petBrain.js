@@ -21,7 +21,6 @@ const DIVE_CHANCE = 0.3;
 const RESTS_BEFORE_DIVE = 2;
 const HOLD_SECONDS = 4.5;
 const HOPS_PER_SECOND = 2.5;
-const RUN_HOPS_PER_SECOND = 4;
 const HOP_HEIGHT = 0.18;
 export const JUMP_SECONDS = 0.75;
 /** 頭の上を調べる高さ。跳ねる分と「zzz…」の分を見込む。 */
@@ -107,7 +106,7 @@ export const startJump = (state) => ({
 /**
  * dt秒ぶん進める。
  * isResting: 「おやすみ」中。その場で顔の上半分だけ出して動かない。
- * isRunning: ページの移動中。まわりのページも動いているので、避けずにその場で走る。
+ * isRunning: ページの移動中。まわりのページも動いているので、避けずに全身を出す（跳ぶ姿勢はpetLeap.jsが決める）。
  * isStill: 動きを減らす設定。歩かず、出入りも一瞬で済ませる。
  * canDive: 奥を歩ける、いまのページの裏側がある。
  * chooseRoute: 奥の行き先を選ぶ。見える場所がなければnullを返す。
@@ -201,8 +200,8 @@ export const stepPet = (previous, dt, options) => {
 };
 
 /** 足がないので、着地でつぶれ、跳ねると伸びて進む。liftは体の高さに対する割合。 */
-export const getHopPose = (seconds, facing, { pace = HOPS_PER_SECOND, headroom = HEADROOM } = {}) => {
-  const hop = Math.abs(Math.sin(seconds * Math.PI * pace));
+export const getHopPose = (seconds, facing, headroom = HEADROOM) => {
+  const hop = Math.abs(Math.sin(seconds * Math.PI * HOPS_PER_SECOND));
   const stretch = (hop - 0.45) * 0.24;
   return {
     scaleX: 1 - stretch * 0.8,
@@ -216,7 +215,7 @@ export const getHopPose = (seconds, facing, { pace = HOPS_PER_SECOND, headroom =
 };
 
 /** 状態を、絵の伸び縮みと傾きに変える。 */
-export const getPetPose = (state, seconds, { isRunning = false, isStill = false } = {}) => {
+export const getPetPose = (state, seconds, { isStill = false } = {}) => {
   if (isStill)
     return { scaleX: 1, scaleY: 1, spin: 0, lift: 0, wag: 0, isAsleep: state.mode === 'rest' };
   const jump = state.jumpTime / JUMP_SECONDS;
@@ -232,12 +231,8 @@ export const getPetPose = (state, seconds, { isRunning = false, isStill = false 
       isAsleep: false,
     };
   }
-  if (isRunning || state.mode === 'walk') {
-    return getHopPose(seconds, state.facing, {
-      pace: isRunning ? RUN_HOPS_PER_SECOND : HOPS_PER_SECOND,
-      headroom: state.headroom,
-    });
-  }
+  if (state.mode === 'walk')
+    return getHopPose(seconds, state.facing, state.headroom);
   const isAsleep = state.mode === 'sleep' || state.mode === 'rest';
   // 「おやすみ」中は、動きを止めたい人のために完全に止める。
   if (state.mode === 'rest')

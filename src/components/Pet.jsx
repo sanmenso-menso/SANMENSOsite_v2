@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useReducedMotion } from 'framer-motion';
+import { useIsPresent, useReducedMotion } from 'framer-motion';
 import { PET_DRAWING } from '../data/petDrawing';
 import { NUMUNUMU_TEXT, useNumunumu } from '../NumunumuContext';
 import { createAnimationLoop } from '../utils/animation-loop';
 import { HEADROOM, createPetState, getHopPose, getPetPose, startJump, stepPet } from '../utils/petBrain';
 import { chooseDiveRoute, getDivePlace } from '../utils/petDive';
+import { getMoveLeap } from '../utils/petLeap';
 import { createPetFigure } from '../utils/petFigure';
 import { findPetObstacles, isPageOpen } from '../utils/petObstacles';
 import PetFigure from './PetFigure';
@@ -36,10 +37,12 @@ const saveResting = (isResting) => {
 
 /**
  * メニューの上に住む、ぬむぬむとんかつ。NavigationDockの中に置く。
+ * travelはページの移動中だけ渡される移動の情報、spotRefは穴へ飛び込むPetLeapに渡す足元の位置。
  * 絵は data/petDrawing.js、行動は utils/petBrain.js、避けるものは utils/petObstacles.js が決める。
  */
-const Pet = ({ isRunning = false }) => {
+const Pet = ({ travel = null, spotRef = null }) => {
   const isStill = Boolean(useReducedMotion());
+  const isPresent = useIsPresent();
   const { isNumunumuMode } = useNumunumu();
   const [isResting, setIsResting] = useState(readResting);
   const [voice, setVoice] = useState(null);
@@ -52,11 +55,20 @@ const Pet = ({ isRunning = false }) => {
   const diverRef = useRef(null);
   const stateRef = useRef(null);
   const pokesRef = useRef(0);
-  const optionsRef = useRef({ isRunning, isResting, isStill });
+  // /secretから戻るときは、PetLeapが前と同じ場所に着地してから入れ替わる。
+  const [lastSpot] = useState(() => spotRef?.current ?? null);
+  const isPresentRef = useRef(true);
+  const optionsRef = useRef({ travel, isResting, isStill });
 
   useEffect(() => {
-    optionsRef.current = { isRunning, isResting, isStill };
-  }, [isRunning, isResting, isStill]);
+    optionsRef.current = { travel, isResting, isStill };
+  }, [travel, isResting, isStill]);
+
+  // /secretへ進むときはPetLeapが続きを演じるので、メニューと一緒に薄くならず、すぐ入れ替わる。
+  useLayoutEffect(() => {
+    isPresentRef.current = isPresent;
+    if (!isPresent && spotRef?.current) petRef.current.style.visibility = 'hidden';
+  }, [isPresent, spotRef]);
 
   useEffect(() => {
     let pointer = null;
@@ -72,10 +84,13 @@ const Pet = ({ isRunning = false }) => {
     const draw = (elapsed, now) => {
       const root = document.getElementById('root');
       // 作品の詳細などを開いている間は、裏で動かない。
-      if (root?.inert) return;
+      if (root?.inert || !isPresentRef.current) return;
       const dt = elapsed / 1000;
       const seconds = now / 1000;
-      const options = optionsRef.current;
+      // 「おやすみ」中は、ページの移動でも動かさない。
+      const { travel, ...settings } = optionsRef.current;
+      const isLeaping = travel !== null && !settings.isResting && !settings.isStill;
+      const options = { ...settings, isRunning: isLeaping };
       const box = stageRef.current.getBoundingClientRect();
       const petWidth = petRef.current.offsetWidth;
       const petHeight = touchRef.current.offsetHeight;
@@ -87,10 +102,12 @@ const Pet = ({ isRunning = false }) => {
         petHeight,
         peekRatio: PET_DRAWING.peekRatio,
       };
-      stateRef.current ??= createPetState(stage.maxX);
+      stateRef.current ??= createPetState(
+        lastSpot ? lastSpot.x - box.left - petWidth / 2 : stage.maxX,
+      );
 
       scanTime += dt;
-      if (scanTime >= SCAN_SECONDS && !options.isRunning) {
+      if (scanTime >= SCAN_SECONDS && travel === null) {
         scanTime = 0;
         const area = {
           left: box.left,
@@ -127,18 +144,28 @@ const Pet = ({ isRunning = false }) => {
         isFocused: petRef.current.querySelector(':focus-visible') !== null,
       });
       stateRef.current = state;
-      const pose = getPetPose(state, seconds, options);
+      const leap =
+        isLeaping &&
+        getMoveLeap(travel.progress.get(), seconds, {
+          isDeeper: travel.to > travel.from,
+          facing: state.facing,
+          viewportHeight: viewport.height,
+        });
+      const pose = leap || getPetPose(state, seconds, options);
+      const lift = leap ? leap.lift : pose.lift * petHeight;
 
       const pet = petRef.current;
-      const y = petHeight - state.rise - pose.lift * petHeight;
+      const y = petHeight - state.rise - lift;
       pet.style.transform = `translate(${state.x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       // 裏に隠れている間も、キーボードでは選べるようにしておく。
-      pet.style.visibility = 'visible';
+      const isReturning = travel?.move === 'return' && lastSpot && !settings.isResting;
+      pet.style.visibility = isReturning ? 'hidden' : 'visible';
       pet.dataset.side = state.x + petWidth / 2 > box.width / 2 ? 'right' : 'left';
-      pet.dataset.petMode = options.isRunning ? 'run' : state.mode;
+      pet.dataset.petMode = isLeaping ? 'leap' : state.mode;
 
       const faceX = box.left + state.x + petWidth / 2;
-      const isLooking = pointer && state.mode !== 'walk' && !options.isRunning;
+      if (spotRef) spotRef.current = settings.isResting ? null : { x: faceX, y: box.bottom };
+      const isLooking = pointer && state.mode !== 'walk' && !isLeaping;
       const lookTo = (x, y) => Math.atan2(pointer.y - y, pointer.x - x);
       const ahead = state.facing > 0 ? 0 : Math.PI;
       drawPet(pose, seconds, {
@@ -188,7 +215,7 @@ const Pet = ({ isRunning = false }) => {
       loop.dispose();
       window.removeEventListener('pointermove', follow);
     };
-  }, []);
+  }, [lastSpot, spotRef]);
 
   const speak = (text) => {
     if (!isStill && stateRef.current) stateRef.current = startJump(stateRef.current);
