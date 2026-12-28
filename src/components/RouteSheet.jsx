@@ -1,6 +1,6 @@
 import React, { useContext, useEffect, useLayoutEffect, useRef } from 'react';
 import { animate, usePresence } from 'framer-motion';
-import { RouteDepthContext } from '../RouteDepthContext';
+import { RouteDepthContext, useHasArrived } from '../RouteDepthContext';
 import { getMoveSeconds, getSheetPose } from '../utils/boxMoves';
 
 const getViewport = () => ({
@@ -8,11 +8,29 @@ const getViewport = () => ({
   height: window.innerHeight,
 });
 
+/** 画面の真ん中の四角い穴。sizeは画面に対する割合。 */
+const getDoorway = ({ width, height }, size) => ({
+  left: (width * (1 - size)) / 2,
+  top: (height * (1 - size)) / 2,
+  width: width * size,
+  height: height * size,
+});
+
+/** 画面から穴をくり抜いた形。 */
+const getDoorwayClip = (viewport, { left, top, width, height }) => {
+  const trace = (x, y, w, h) =>
+    [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]
+      .map(([px, py]) => `${px}px ${py}px`)
+      .join(', ');
+  return `polygon(evenodd, ${trace(0, 0, viewport.width, viewport.height)}, ${trace(left, top, width, height)})`;
+};
+
 /** 1ページぶんの仕切り。去るページにも、最新の移動の種類がcontextから届く。 */
 const RouteSheet = ({ children, background }) => {
   const [isPresent, safeToRemove] = usePresence();
   const depth = useContext(RouteDepthContext);
   const { progress, moveId } = depth;
+  const hasArrived = useHasArrived();
   const layerRef = useRef(null);
   const boardRef = useRef(null);
   const paperRef = useRef(null);
@@ -38,7 +56,8 @@ const RouteSheet = ({ children, background }) => {
       board.transform = pose.transform ?? '';
       board.transformOrigin = pose.origin ?? (pose.transform ? `50% ${viewport.height / 2}px` : '');
       board.willChange = pose.transform ? 'transform' : '';
-      board.clipPath = pose.clip ?? '';
+      const doorway = pose.doorway ? getDoorway(viewport, pose.doorway) : null;
+      board.clipPath = pose.clip ?? (doorway ? getDoorwayClip(viewport, doorway) : '');
 
       const content = contentRef.current.style;
       content.opacity = pose.content === undefined ? '' : String(pose.content);
@@ -50,11 +69,16 @@ const RouteSheet = ({ children, background }) => {
 
       const frame = frameRef.current.style;
       frame.display = pose.frame ? 'block' : 'none';
-      frame.height = `${viewport.height}px`;
-      frame.borderWidth = `${pose.frame ?? 0}px`;
+      // 手前のページの枠は、穴の縁に外側から付ける。
+      const rim = doorway ? pose.frame * 2 : 0;
+      const box = doorway ?? { left: 0, top: 0, ...viewport };
+      frame.left = `${box.left - rim}px`;
+      frame.top = `${box.top - rim}px`;
+      frame.width = `${box.width + rim * 2}px`;
+      frame.height = `${box.height + rim * 2}px`;
+      frame.borderWidth = `${rim || (pose.frame ?? 0)}px`;
       // 線は1pxより細く描かれないので、そこからは薄くして消す。
       frame.opacity = String(Math.min(1, pose.frame ?? 0));
-      frame.boxShadow = pose.edge ? `${pose.edge}px 0 0 #121212` : '';
     };
     apply(progress.get());
     return progress.on('change', apply);
@@ -98,6 +122,7 @@ const RouteSheet = ({ children, background }) => {
       ref={layerRef}
       data-route-layer={isPresent ? 'current' : 'exiting'}
       data-route-move={depth.move}
+      data-route-arrived={hasArrived}
       aria-hidden={isPresent ? undefined : true}
       className={[
         'col-start-1 row-start-1 min-h-screen w-full min-w-0',
@@ -123,7 +148,7 @@ const RouteSheet = ({ children, background }) => {
         />
         <div
           ref={frameRef}
-          className="pointer-events-none absolute inset-x-0 top-0 hidden border-solid border-[#121212]"
+          className="pointer-events-none absolute hidden border-solid border-[#121212]"
         />
       </div>
     </div>

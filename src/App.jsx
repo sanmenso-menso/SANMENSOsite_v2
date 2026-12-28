@@ -203,7 +203,7 @@ function AppContent() {
         hole,
     }), [depthSettings, shouldReduceMotion, trail, isMoving, progress, exitScrollY, hole]);
 
-    // WORKSから戻るときは、案内も含めて元のHOMEがそのまま滑り込んでくる。
+    // WORKSから戻るときは、案内も含めて元のHOMEの穴がそのまま閉じて現れる。
     const isHomeReturning = hasCubeFlight(depthValue) && depthValue.to === 0;
 
     // 去るページは元のスクロール位置のまま残し、来るページだけを先頭から見せる。
@@ -290,7 +290,7 @@ function AppContent() {
                                     </div>
                                     <motion.div
                                         initial={{ opacity: isHomeReturning ? 1 : 0 }}
-                                        animate={{ opacity: isOpening ? 0 : 1 }}
+                                        animate={{ opacity: isOpening || (isMoving && !isHomeReturning) ? 0 : 1 }}
                                         transition={{ delay: shouldReduceMotion ? 0 : 2.5 }}
                                         className="absolute bottom-28 sm:bottom-32 pointer-events-none z-50"
                                     >

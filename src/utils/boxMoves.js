@@ -28,7 +28,7 @@ const RIBS = 5;
 /** 引いた量がここまで来ると、穴の縁が画面に入ってくる。そのときの、穴までの距離。 */
 const WALL_AT = 0.45;
 const WALL_NEAR = 0.3;
-/** 最後に、手前のページが横から閉まる区間。 */
+/** 最後に、手前のページの穴が閉じる区間。 */
 const DOOR_AT = 0.76;
 
 const getRewindSteps = ({ from, to }) => Math.max(0, from - 1 - to);
@@ -67,22 +67,24 @@ const getTravel = ({ from, to, progress }) => {
   return { opening: stage(t, 0, 0.62), camera: stage(t, 0.22, 1) };
 };
 
-/** 手前側のページ。横の壁へ滑り込む。 */
-const getDoorPose = ({ from, to }, opening, distance) => {
-  // 仕切りは1枚ごとに、左右の壁へ互い違いに入る。
-  const side = Math.min(from, to) % 2 ? 1 : -1;
-  return {
-    zIndex: 20,
-    hidden: opening === 1 || distance <= 0.1,
-    frame: 5 * span(opening, 0, 0.02),
-    edge: -side * 16,
-    transform: `scale(${1 / Math.max(0.1, distance)}) translateX(${side * opening * 102}%)`,
-  };
-};
+/**
+ * 手前側のページ。真ん中に四角い穴が開き、見る人がそこをくぐる。
+ * doorwayは、ページに対する穴の大きさ。穴の縁が画面の外へ出たら、ページは見えない。
+ */
+const getDoorPose = (doorway, distance) => ({
+  zIndex: 20,
+  hidden: distance <= 0.1 || doorway >= distance,
+  frame: 5 * span(doorway, 0, 0.02),
+  doorway,
+  transform: `scale(${1 / Math.max(0.1, distance)})`,
+});
 
 const getNearPose = (settings) => {
   const { opening, camera } = getTravel(settings);
-  return getDoorPose(settings, opening, 1 - camera * getGap(settings) * getSteps(settings));
+  const travel = getGap(settings) * getSteps(settings);
+  // 進み終えるまでに、穴の縁が必ず画面の外へ出る大きさまで開く。
+  const widest = Math.max(0.78, 1.05 - travel);
+  return getDoorPose(opening * widest, 1 - camera * travel);
 };
 
 /** 奥側のページ。箱の奥から近づいてくる。 */
@@ -109,12 +111,12 @@ const getThroughPose = ({ progress, viewport, hole = getCenterHole(viewport) }, 
     : { zIndex: 10, clip: getHoleOutline(hole, scale) };
 };
 
-/** 去る宇宙は、遠ざかる壁の穴から見えるだけになる。来るページは、最後に横から閉まる。 */
+/** 去る宇宙は、遠ざかる壁の穴から見えるだけになる。来るページは、最後に穴が閉じて現れる。 */
 const getRewindPose = (settings, role) => {
   const { progress, viewport } = settings;
   const { length, wall } = getRewind(settings);
   if (role === 'enter')
-    return getDoorPose(settings, 1 - stage(progress, DOOR_AT, 1), wall - length);
+    return getDoorPose(1.05 * (1 - stage(progress, DOOR_AT, 1)), wall - length);
   // 壁の後ろに四角く敷く。穴の形は、手前に重なる壁の絵が切り抜く。
   const margin = Math.max(0, 1 - 1 / wall) / 2;
   const inset = `${viewport.height * margin}px ${viewport.width * margin}px`;
@@ -133,6 +135,13 @@ export const getSheetPose = (settings, role) => {
   if (move === 'return') return getRewindPose(settings, role);
   return (role === 'exit') === to > from ? getNearPose(settings) : getFarPose(settings);
 };
+
+/**
+ * 登場の演出を始めてよい進み具合。ページが止まりきるのは待たない。
+ * 奥へ進むときは穴の縁が画面から消えたあと、戻るときは穴がほぼ閉じたとき。
+ */
+const ARRIVAL = { deeper: 0.7, shallower: 0.85, return: 0.95 };
+export const getArrival = ({ move }) => ARRIVAL[move] ?? 1;
 
 /** 箱の内側が見える移動か。 */
 export const showsInterior = ({ move }) => move !== 'fade' && move !== 'through';

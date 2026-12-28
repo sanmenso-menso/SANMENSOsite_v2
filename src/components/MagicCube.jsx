@@ -10,7 +10,7 @@ import { HOME_CUBE_ORIENTATION, HOME_CUBE_PERSPECTIVE, getCubeRotation } from '.
 import { hasCubeFlight } from '../utils/routeDepth';
 import { canCompleteReturningCubeIntro } from '../utils/routeTransition';
 import { useNumunumu } from '../NumunumuContext';
-import { RouteDepthContext } from '../RouteDepthContext';
+import { RouteDepthContext, useHasArrived } from '../RouteDepthContext';
 import CubeFlight from './CubeFlight';
 import SecretProfileFace from './SecretProfileFace';
 import AboutPage from './AboutPage';
@@ -30,6 +30,7 @@ const MagicCube = ({
     const depth = useContext(RouteDepthContext);
     const isFlying = depth.isMoving && hasCubeFlight(depth);
     const isReturningFromWorks = hasCubeFlight(depth) && depth.to === 0;
+    const canStartIntro = useHasArrived() || isReturningFromWorks;
     // 登場の動きは最初の1回だけなので、ページに来た時点で決める。
     const [hasFlownIn] = useState(isReturningFromWorks);
     const numuText = 'ぬむぬむとんかつ';
@@ -119,7 +120,7 @@ const MagicCube = ({
             return undefined;
         }
 
-        if (isReturningFromWorks) return undefined;
+        if (isReturningFromWorks || !canStartIntro) return undefined;
 
         // Start rotating shortly after the independent floating animation begins.
         const playIntro = async () => {
@@ -151,7 +152,7 @@ const MagicCube = ({
             activeAnimation?.stop();
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [isPresent, isReturningFromWorks, markIntroComplete, shouldReduceMotion]);
+    }, [canStartIntro, isPresent, isReturningFromWorks, markIntroComplete, shouldReduceMotion]);
 
     useEffect(() => {
         if (canCompleteReturningCubeIntro({
@@ -351,7 +352,7 @@ const MagicCube = ({
             >
                 <motion.div
                     initial={entryInitial}
-                    animate={entryAnimation}
+                    animate={isStill || canStartIntro ? entryAnimation : entryInitial}
                     transition={entryTransition}
                     style={{ width: '100%', height: '100%', position: 'relative', willChange: 'transform' }}
                 >

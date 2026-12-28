@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useNumunumu } from '../NumunumuContext';
+import { useHasArrived } from '../RouteDepthContext';
 
 // 勢いの強いイージングカーブのセット
 const strongEasings = [
@@ -17,6 +18,7 @@ const strongEasings = [
 
 const ContactHeader = () => {
     const { isNumunumuMode } = useNumunumu();
+    const hasArrived = useHasArrived();
     const numuText = 'ぬむぬむとんかつ';
 
     const textLines = useMemo(() => isNumunumuMode 
@@ -106,7 +108,7 @@ const ContactHeader = () => {
             fontVariationSettings: ["'wght' 300", "'wght' 1000", "'wght' 1000", "'wght' 900"],
             transition: {
                 duration: 1.2, // アニメーションをさらに高速化
-                delay: 0.1 + custom.delay, // 初期遅延を短縮して、より早く開始
+                delay: custom.delay - 0.3, // 画面の外を飛んでいる間は見えないので、そのぶん先に進めておく
                 ease: custom.ease, // 各文字に設定されたカスタムイージングを使用
                 // Y移動 -> X移動+ホップ -> 着地 のキーフレームタイミング
                 times: [0, 0.5, 0.9, 1.0],
@@ -119,7 +121,7 @@ const ContactHeader = () => {
             <motion.div
                 className="text-center"
                 initial="initial"
-                animate="animate"
+                animate={hasArrived ? 'animate' : 'initial'}
             >
                 {linesWithCharData.map((line, lineIndex) => (
                     <div key={lineIndex} className="flex justify-center" aria-label={textLines[lineIndex]}>
