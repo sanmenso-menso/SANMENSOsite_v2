@@ -15,7 +15,7 @@ const BlogPaper = ({ post, index, isLatest, onNavigate }) => {
             <a
                 href={path}
                 onClick={(event) => handleBlogLink(event, path, onNavigate)}
-                className="blog-paper"
+                className={post.cover ? 'blog-paper blog-paper-with-cover' : 'blog-paper'}
                 style={getPaper(POSTS.length - 1 - index)}
             >
                 <span className="blog-pin" aria-hidden="true" />
@@ -25,7 +25,7 @@ const BlogPaper = ({ post, index, isLatest, onNavigate }) => {
                 <span className="blog-paper-text">
                     <span className="blog-paper-date">
                         <time dateTime={post.date}>{formatDate(post.date)}</time>
-                        {isLatest && <span className="blog-stamp">{isNumunumuMode ? NUMUNUMU_SHORT_TEXT : '最新'}</span>}
+                        {isLatest && <span className="blog-stamp">{isNumunumuMode ? NUMUNUMU_SHORT_TEXT : 'NEW'}</span>}
                         {post.draft && <span className="blog-draft">下書き</span>}
                     </span>
                     <h2 className="blog-paper-title">{isNumunumuMode ? NUMUNUMU_TEXT : post.title}</h2>
@@ -45,34 +45,28 @@ const BlogPaper = ({ post, index, isLatest, onNavigate }) => {
 
 const BlogBoard = ({ onNavigate }) => {
     const { isNumunumuMode } = useNumunumu();
-    const heading = isNumunumuMode ? 'ぬむぬむ' : 'BLOG';
 
     return (
-        <div className="blog-board">
+        <>
             <header className="blog-heading">
-                <h1 aria-label={isNumunumuMode ? NUMUNUMU_TEXT : 'BLOG'}>
-                    {[...heading].map((letter, index) => (
-                        <span key={index} className="blog-letter" aria-hidden="true">
-                            <span className="blog-pin" />
-                            {letter}
-                        </span>
-                    ))}
-                </h1>
+                <h1>{isNumunumuMode ? NUMUNUMU_TEXT : 'BLOG'}</h1>
                 <p>{isNumunumuMode ? NUMUNUMU_TEXT : '三面相が書いたものを、貼っておく掲示板。'}</p>
             </header>
-            {POSTS.length > 0 ? (
-                <ul className="blog-papers">
-                    {POSTS.map((post, index) => (
-                        <BlogPaper key={post.slug} post={post} index={index} isLatest={index === 0} onNavigate={onNavigate} />
-                    ))}
-                </ul>
-            ) : (
-                <p className="blog-empty">
-                    <span className="blog-pin" aria-hidden="true" />
-                    {isNumunumuMode ? NUMUNUMU_TEXT : 'まだ何も貼ってありません。'}
-                </p>
-            )}
-        </div>
+            <div className="blog-board">
+                {POSTS.length > 0 ? (
+                    <ul className="blog-papers">
+                        {POSTS.map((post, index) => (
+                            <BlogPaper key={post.slug} post={post} index={index} isLatest={index === 0} onNavigate={onNavigate} />
+                        ))}
+                    </ul>
+                ) : (
+                    <p className="blog-empty">
+                        <span className="blog-pin" aria-hidden="true" />
+                        {isNumunumuMode ? NUMUNUMU_TEXT : 'まだ何も貼ってありません。'}
+                    </p>
+                )}
+            </div>
+        </>
     );
 };
 
