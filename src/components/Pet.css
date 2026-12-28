@@ -1,0 +1,119 @@
+/* メニューの上端より下は見せず、裏に潜ったように見せる。 */
+.pet-stage {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  left: 0;
+  height: 0;
+  clip-path: inset(-100vh -100vw 0 -100vw);
+  pointer-events: none;
+}
+
+.pet {
+  --pet-width: 104px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+}
+
+.pet__touch {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pet__touch:focus-visible {
+  outline: 4px solid #ff0080;
+  outline-offset: -4px;
+}
+
+.pet__touch svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* 四角い余白では押せないようにし、後ろにあるものの操作を邪魔しない。 */
+.pet__outline {
+  fill: #fff;
+  pointer-events: auto;
+}
+
+.pet__line {
+  fill: none;
+  stroke: #333;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pet__speech {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.pet[data-side='right'] .pet__speech {
+  right: 0;
+  left: auto;
+}
+
+.pet__voice {
+  border: 3px solid #111;
+  background: #ffd700;
+  padding: 3px 9px;
+  box-shadow: 3px 3px 0 #111;
+  transform: rotate(-2deg);
+}
+
+.pet__rest {
+  min-height: 32px;
+  border: 2px solid #111;
+  background: #fff;
+  padding: 3px 9px;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pet__rest:hover {
+  background: #ffd700;
+}
+
+.pet__rest:focus-visible {
+  outline: 4px solid #ff0080;
+  outline-offset: 2px;
+}
+
+.pet__zzz {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  color: #333;
+  font-weight: 900;
+  font-size: 15px;
+  transform: rotate(-8deg);
+}
+
+@media (max-width: 767px) {
+  .pet {
+    --pet-width: 76px;
+  }
+
+  .pet__rest {
+    min-height: 40px;
+  }
+}

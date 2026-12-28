@@ -46,6 +46,8 @@ LINKSの壁の割れ方は `src/utils/wallFracture.js` が決める。乱数は�
 
 HOMEとWORKSの間では、両ページのCubeを隠し、`CubeFlight` が1つのCubeだけをページの外で飛ばす。両端で各ページのCubeとぴったり重なるよう、位置、大きさ、向き、遠近を `src/utils/cubeFlight.js` で補間する。Cubeの6面は `preserve-3d` にまとめず、面ごとに変形する。まとめると、ページの拡大縮小中に黒い線が走ることがある。
 
+メニューの上には、ペットのぬむぬむとんかつ（`src/components/Pet.jsx`）が住む。`/secret` と404には出さない。絵は `src/data/petDrawing.js`、行動は `src/utils/petBrain.js`、避けるものの検出は `src/utils/petObstacles.js` が担い、絵を描き替えるときは `petDrawing.js` だけを直す（しっぽは `tail` を `null` にすると消える）。0.15秒ごとに今のページの文字と操作部品の位置を調べ、重ならない高さまでメニューの裏に潜る。文字が画像や箱に入っていて文字の範囲だけでは足りないときは、その要素に `data-pet-avoid` を付ける。さわると出る「おやすみ」で動きを止められ、`localStorage` の `pet-resting` に記録する。動きを減らす設定では歩かない。
+
 ## Build and deployment assets
 
 Viteが `dist/` を生成する。`public/_redirects` は既知のSPA routeをURLを維持したままroot documentへproxyする。postbuildの `scripts/build-404.js` がコンパイル済みentryから `dist/404.html` を生成し、未知のpathはCloudflare Pages標準の404 responseとReactの従来の404演出を両立する。404のentryはnoindexであり、canonicalを持たない。`public/404.html` はビルド前のfallbackとして残す。`public/_headers` はresponse header設定に使う。画像最適化は `scripts/` の既存Node scriptで扱う。
