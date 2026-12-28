@@ -1,0 +1,164 @@
+/* メニューの上端より下は見せず、裏に潜ったように見せる。 */
+.pet-stage {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% - 2px);
+  left: 0;
+  height: 0;
+  clip-path: inset(-100vh -100vw 0 -100vw);
+  pointer-events: none;
+}
+
+/* 穴へ飛び込む間の体。ページより手前に出す。 */
+.pet-leap {
+  --pet-width: 104px;
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* 奥へ潜り込んだときの体。床より下を切り、床から出入りするように見せる。 */
+.pet-diver {
+  --pet-width: 104px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+  transform-origin: 50% 100%;
+  clip-path: inset(-100% -100% 0 -100%);
+}
+
+.pet {
+  --pet-width: 104px;
+  --pet-rest-height: 32px;
+  --pet-rest-drop: min(var(--pet-rest-height), var(--pet-risen, 0px));
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: var(--pet-width);
+  visibility: hidden;
+}
+
+.pet__touch {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pet__touch:focus-visible {
+  outline: 4px solid #ff0080;
+  outline-offset: -4px;
+}
+
+.pet__figure {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+/* 四角い余白では押せないようにし、後ろにあるものの操作を邪魔しない。 */
+.pet__outline {
+  fill: #fff;
+}
+
+.pet__touch .pet__outline {
+  pointer-events: auto;
+}
+
+.pet__line {
+  fill: none;
+  stroke: #333;
+  stroke-width: 24;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pet__voice {
+  position: absolute;
+  bottom: calc(100% + 6px + var(--pet-rest-height) - var(--pet-rest-drop));
+  left: 50%;
+  border: 3px solid #333;
+  /* 手描きの線に合わせ、丸みを少しいびつにする。 */
+  border-radius: 48% 52% 50% 50% / 58% 52% 48% 42%;
+  background: #fff;
+  color: #333;
+  padding: 9px 18px 10px;
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.4;
+  transform: translateX(-50%) rotate(-2deg);
+}
+
+/* 吹き出しのしっぽ。上の端で枠線を消し、頭に向ける。 */
+.pet__voice::after {
+  content: '';
+  position: absolute;
+  top: calc(100% - 1px);
+  left: calc(50% - 10px);
+  width: 20px;
+  height: 17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 17'%3E%3Cpath d='M2 2C5 6 6 10 5 15C11 13 16 8 18 2' fill='%23fff' stroke='%23333' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M4 0H16V3H4Z' fill='%23fff'/%3E%3C/svg%3E");
+}
+
+/* ペットの右上。セリフの下に収める。 */
+.pet__rest {
+  position: absolute;
+  bottom: calc(100% - var(--pet-rest-drop));
+  left: calc(100% - 8px);
+  min-width: 44px;
+  height: var(--pet-rest-height);
+  border: 2px solid #111;
+  background: #fff;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 12px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.pet__rest:hover {
+  background: #ffd700;
+}
+
+.pet__rest:focus-visible {
+  outline: 4px solid #ff0080;
+  outline-offset: 2px;
+}
+
+.pet__zzz {
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  color: #333;
+  font-weight: 900;
+  font-size: 15px;
+  transform: rotate(-8deg);
+}
+
+@media (max-width: 767px) {
+  .pet,
+  .pet-leap,
+  .pet-diver {
+    --pet-width: 76px;
+  }
+
+  .pet {
+    --pet-rest-height: 40px;
+  }
+
+  /* 幅320pxでも画面からはみ出さない幅にする。 */
+  .pet__voice {
+    padding-inline: 13px;
+  }
+}

@@ -11,6 +11,8 @@ import HomeArtistBackdrop from './components/HomeArtistBackdrop';
 import HomeUpdateNotice from './components/HomeUpdateNotice';
 import LoadingFallback from './components/LoadingFallback';
 import NavigationDock from './components/NavigationDock';
+import Pet from './components/Pet';
+import PetLeap from './components/PetLeap';
 import RouteSheet from './components/RouteSheet';
 import { pageLoaders } from './pageLoaders';
 import { lazyWithReload } from './utils/lazyWithReload';
@@ -95,6 +97,7 @@ function AppContent() {
     const [depthSettings, setDepthSettings] = useState({ ...DEFAULT_DEPTH_SETTINGS, space: DEFAULT_SPACE_SETTINGS });
     const routeTransitionLockRef = useRef(false);
     const routeTransitionTimerRef = useRef(null);
+    const petSpotRef = useRef(null);
     const isCurrentHomeReady = isHomeEntryReady({
         pathname,
         currentEntryKey: location.key,
@@ -260,10 +263,16 @@ function AppContent() {
                             onNavigate={handleNavSelect}
                             isOpening={isOpening}
                             disabled={isRouteTransitioning || (pathname === '/' && !isCurrentHomeReady)}
-                        />
+                        >
+                            {!isOpening && <Pet travel={isMoving && depthValue.move !== 'fade' ? depthValue : null} spotRef={petSpotRef} />}
+                        </NavigationDock>
                     </motion.div>
                 )}
                 </AnimatePresence>
+
+                {isMoving && ['through', 'return'].includes(depthValue.move) && (
+                    <PetLeap key={depthValue.moveId} progress={progress} hole={hole} spotRef={petSpotRef} isReturning={depthValue.move === 'return'} />
+                )}
 
                 <Suspense fallback={<LoadingFallback isNumunumuMode={isNumunumuMode} />}>
                     <RouteDepthContext.Provider value={depthValue}>
@@ -292,9 +301,9 @@ function AppContent() {
                                         initial={{ opacity: isHomeReturning ? 1 : 0 }}
                                         animate={{ opacity: isOpening ? 0 : 1 }}
                                         transition={{ delay: shouldReduceMotion ? 0 : 2.5 }}
-                                        className="absolute bottom-28 sm:bottom-32 pointer-events-none z-50"
+                                        className="absolute bottom-48 sm:bottom-32 pointer-events-none z-50"
                                     >
-                                        <p className="font-serif text-xs sm:text-sm md:text-lg bg-black text-[#FFD700] px-3 py-1 sm:px-4 md:px-6 md:py-2 transform -rotate-2 border-2 border-white shadow-[4px_4px_0px_rgba(0,0,0,0.3)] whitespace-nowrap">
+                                        <p data-pet-avoid className="font-serif text-xs sm:text-sm md:text-lg bg-black text-[#FFD700] px-3 py-1 sm:px-4 md:px-6 md:py-2 transform -rotate-2 border-2 border-white shadow-[4px_4px_0px_rgba(0,0,0,0.3)] whitespace-nowrap">
                                             {isNumunumuMode ? NUMUNUMU_TEXT : 'ドラッグして CUBE を回せ。'}
                                         </p>
                                     </motion.div>

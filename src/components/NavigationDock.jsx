@@ -2,7 +2,7 @@ import React from 'react';
 import { Home, Tag, Globe, Send, Gamepad2 } from 'lucide-react';
 import { useNumunumu } from '../NumunumuContext';
 
-const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false }) => {
+const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false, children = null }) => {
     const { isNumunumuMode } = useNumunumu();
     const numuText = 'ぬむぬむとんかつ';
 
@@ -29,6 +29,8 @@ const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false })
             style={openingStyle}
             className="fixed bottom-4 md:bottom-8 left-0 z-50 w-full flex justify-center pointer-events-none"
         >
+            <div className="relative">
+            {children}
             <nav aria-label="メインナビゲーション" className="bg-[#121212]/90 backdrop-blur-md text-white rounded-full px-2 py-1 md:px-4 md:py-2 flex items-center shadow-[0_8px_30px_rgba(0,0,0,0.3)] border border-white/10 pointer-events-auto">
                 {items.map((item) => {
                     const isActive = activePage === item.id;
@@ -57,6 +59,7 @@ const NavigationDock = ({ activePage, onNavigate, isOpening, disabled = false })
                     );
                 })}
             </nav>
+            </div>
         </div>
     );
 };

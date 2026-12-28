@@ -108,6 +108,12 @@ const RouteSheet = ({ children, background }) => {
     >
       <div ref={boardRef} className="relative min-h-screen w-full">
         <div ref={paperRef} className="absolute inset-0" style={{ backgroundColor: background }} />
+        {/* 奥へ潜り込んだペットが歩く、紙と中身の間。スクロールしても画面に合わせておく。 */}
+        <div
+          data-pet-depth
+          className="pointer-events-none fixed inset-0 overflow-hidden"
+          aria-hidden="true"
+        />
         <div ref={contentRef} className="relative min-h-screen w-full">
           <div
             className="relative"
