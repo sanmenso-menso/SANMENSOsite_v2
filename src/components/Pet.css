@@ -35,6 +35,8 @@
 
 .pet {
   --pet-width: 104px;
+  --pet-rest-height: 32px;
+  --pet-rest-drop: min(var(--pet-rest-height), var(--pet-risen, 0px));
   position: absolute;
   bottom: 0;
   left: 0;
@@ -80,37 +82,33 @@
   stroke-linejoin: round;
 }
 
-.pet__speech {
-  position: absolute;
-  bottom: calc(100% + 4px);
-  left: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-  font-weight: 900;
-  font-size: 14px;
-  line-height: 1.4;
-}
-
-.pet[data-side='right'] .pet__speech {
-  right: 0;
-  left: auto;
-}
-
 .pet__voice {
+  position: absolute;
+  bottom: calc(100% + 4px + var(--pet-rest-height) - var(--pet-rest-drop));
+  left: 50%;
   border: 3px solid #111;
   background: #ffd700;
   padding: 3px 9px;
   box-shadow: 3px 3px 0 #111;
-  transform: rotate(-2deg);
+  white-space: nowrap;
+  font-weight: 900;
+  font-size: 14px;
+  line-height: 1.4;
+  transform: translateX(-50%) rotate(-2deg);
 }
 
+/* ペットの右上。セリフの下に収める。 */
 .pet__rest {
-  min-height: 32px;
+  position: absolute;
+  bottom: calc(100% - var(--pet-rest-drop));
+  left: calc(100% - 8px);
+  min-width: 44px;
+  height: var(--pet-rest-height);
   border: 2px solid #111;
   background: #fff;
-  padding: 3px 9px;
+  padding: 0 8px;
+  white-space: nowrap;
+  font-weight: 900;
   font-size: 12px;
   cursor: pointer;
   pointer-events: auto;
@@ -142,7 +140,7 @@
     --pet-width: 76px;
   }
 
-  .pet__rest {
-    min-height: 40px;
+  .pet {
+    --pet-rest-height: 40px;
   }
 }

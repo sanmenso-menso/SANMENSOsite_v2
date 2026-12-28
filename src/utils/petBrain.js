@@ -96,7 +96,7 @@ const startDive = (state, diveRoute) => ({
   blockedTime: 0,
 });
 
-/** さわられたら跳び、話し終えるまでその場にいる。動くと「おやすみ」を押せなくなる。 */
+/** さわられたら跳び、話し終えるまでその場にいる。動くと「ねる」を押せなくなる。 */
 export const startJump = (state) => ({
   ...startMode(state, 'sit', HOLD_SECONDS),
   jumpTime: 0,
@@ -105,7 +105,7 @@ export const startJump = (state) => ({
 
 /**
  * dt秒ぶん進める。
- * isResting: 「おやすみ」中。その場で顔の上半分だけ出して動かない。
+ * isResting: 「ねる」中。その場で顔の上半分だけ出して動かない。
  * isRunning: ページの移動中。まわりのページも動いているので、避けずに全身を出す（跳ぶ姿勢はpetLeap.jsが決める）。
  * isStill: 動きを減らす設定。歩かず、出入りも一瞬で済ませる。
  * canDive: 奥を歩ける、いまのページの裏側がある。
@@ -234,7 +234,7 @@ export const getPetPose = (state, seconds, { isStill = false } = {}) => {
   if (state.mode === 'walk')
     return getHopPose(seconds, state.facing, state.headroom);
   const isAsleep = state.mode === 'sleep' || state.mode === 'rest';
-  // 「おやすみ」中は、動きを止めたい人のために完全に止める。
+  // 「ねる」中は、動きを止めたい人のために完全に止める。
   if (state.mode === 'rest')
     return { scaleX: 1, scaleY: 1, spin: 0, lift: 0, wag: 0, isAsleep };
   const breath = Math.sin(seconds * (isAsleep ? 1.8 : 3.4)) * (isAsleep ? 0.03 : 0.018);

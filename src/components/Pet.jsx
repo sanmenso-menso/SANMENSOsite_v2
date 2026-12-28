@@ -88,7 +88,7 @@ const Pet = ({ travel = null, spotRef = null }) => {
       if (root?.inert || !isPresentRef.current) return;
       const dt = elapsed / 1000;
       const seconds = now / 1000;
-      // 「おやすみ」中は、ページの移動でも動かさない。
+      // 「ねる」中は、ページの移動でも動かさない。
       const { travel, ...settings } = optionsRef.current;
       const isLeaping = travel !== null && !settings.isResting && !settings.isStill;
       const options = { ...settings, isRunning: isLeaping };
@@ -161,7 +161,8 @@ const Pet = ({ travel = null, spotRef = null }) => {
       // 裏に隠れている間も、キーボードでは選べるようにしておく。
       const isReturning = travel?.move === 'return' && lastSpot && !settings.isResting;
       pet.style.visibility = isReturning ? 'hidden' : 'visible';
-      pet.dataset.side = state.x + petWidth / 2 > box.width / 2 ? 'right' : 'left';
+      // 深く潜っているときは、「ねる」がメニューに隠れない高さまで上げる。
+      pet.style.setProperty('--pet-risen', `${Math.max(0, state.rise).toFixed(1)}px`);
       pet.dataset.petMode = isLeaping ? 'leap' : state.mode;
 
       const faceX = box.left + state.x + petWidth / 2;
@@ -233,7 +234,7 @@ const Pet = ({ travel = null, spotRef = null }) => {
     if (!voice) return undefined;
     let timer = 0;
     const hide = () => {
-      // 「おやすみ」を押そうとしている間は消さない。
+      // 「ねる」を押そうとしている間は消さない。
       if (petRef.current?.querySelector('.pet__rest:is(:hover, :focus)'))
         timer = window.setTimeout(hide, 500);
       else setVoice(null);
@@ -276,14 +277,17 @@ const Pet = ({ travel = null, spotRef = null }) => {
             zzz…
           </span>
         )}
-        <div className="pet__speech">
-          <span role="status">{voice && <span className="pet__voice">{voice.text}</span>}</span>
-          {voice && !isResting && (
-            <button type="button" className="pet__rest" onClick={rest}>
-              おやすみ
-            </button>
-          )}
-        </div>
+        <span role="status">{voice && <span className="pet__voice">{voice.text}</span>}</span>
+        {voice && !isResting && (
+          <button
+            type="button"
+            className="pet__rest"
+            aria-label="ねる（ペットの動きを止める）"
+            onClick={rest}
+          >
+            ねる
+          </button>
+        )}
       </div>
       {depth &&
         createPortal(
